@@ -28,11 +28,19 @@ access needs HTTPS (or localhost).
 - Bottom right: live team tracker (progress, radio chat, time log).
   Bottom left: hints, paid with credits from the store.
 
+## Languages and photos
+
+- Each player picks their own language (English, French, Spanish, German, Italian) on the
+  home screen or in the lobby. Puzzles are identical in every language; only the words change.
+  To add a language, add an entry to `LANGS` in `i18n.js` and a dictionary in `lang-data.js`.
+- Profile photos are live only: taken with the camera at that moment, no uploads.
+
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | Markup and styles (a page fragment; `server.js` wraps it) |
+| `i18n.js`, `lang-data.js` | Language layer and the French, Spanish, German and Italian texts |
 | `story.js` | Story text, roles, seeded task generators, vaults, twists |
 | `game.js` | Sync transport, lobby, referee, screens, tracker, hints/store |
 | `server.js` | Static files + party sync (REST + server-sent events, in memory) |

@@ -13,8 +13,8 @@
   const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
   const shuffle = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
-  const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
-  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const I = window.I18N, { tr, L } = I, ord = n => I.ord(n);
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = tr(text); return e; };
 
   const LEVELS = [
     { id: 0, name: 'Beginner', minutes: 60, wrong: 10 },
@@ -89,26 +89,26 @@
   const RESEARCH = [
     [ // Act 1 — museums and heists
       [['"Like Vincenzo in 1911," the note says. Which famous painting was stolen from the Louvre in 1911?', ['monalisa', 'joconde', 'gioconda'], 'Leonardo da Vinci painted her smile.'],
-       ['Which Dutch artist painted "The Starry Night"?', ['vangogh', 'vincent'], 'His first name is Vincent.'],
-       ['In which city is the Louvre museum?', ['paris'], 'It is the capital of France.'],
-       ['Which gemstone is the Blue Meridian said to be: ruby, emerald or sapphire? (Blue corundum is called…)', ['sapphire'], 'It starts with S.']],
+       ['Which Dutch artist painted "The Starry Night"?', ['vangogh', 'vincent', 'gogh'], 'His first name is Vincent.'],
+       ['In which city is the Louvre museum?', ['paris', 'parigi'], 'It is the capital of France.'],
+       ['Which gemstone is the Blue Meridian said to be: ruby, emerald or sapphire? (Blue corundum is called…)', ['sapphire', 'saphir', 'zafiro', 'zaffiro'], 'It starts with S.']],
       [['What is the surname of the man who stole the Mona Lisa in 1911?', ['peruggia'], 'Vincenzo P…'],
        ['In which year were 13 artworks stolen from the Isabella Stewart Gardner Museum in Boston?', ['1990'], 'The first year of the 1990s.'],
        ['The Hope Diamond is kept by which institution in Washington, D.C.?', ['smithsonian', 'naturalhistory'], 'It starts with "Smith".'],
        ['In which city is the Rijksmuseum?', ['amsterdam'], 'The Dutch capital.']],
-      [['Which Vermeer painting was stolen in the 1990 Gardner Museum heist?', ['concert'], 'Its title is "The C……".'],
+      [['Which Vermeer painting was stolen in the 1990 Gardner Museum heist?', ['concert', 'concierto', 'konzert', 'concerto'], 'Its title is "The C……".'],
        ['In which year was the Star of India sapphire stolen from the American Museum of Natural History?', ['1964'], 'The mid-1960s.'],
        ['How many carats does the Star of India sapphire weigh? (round down to a whole number)', ['563'], 'The same number as the Blue Meridian in this story.'],
-       ['Which Edvard Munch painting was stolen from Norway\'s National Gallery in 1994?', ['scream', 'skrik'], 'A figure holding its face on a bridge.']],
+       ['Which Edvard Munch painting was stolen from Norway\'s National Gallery in 1994?', ['scream', 'skrik', 'cri', 'grito', 'schrei', 'urlo'], 'A figure holding its face on a bridge.']],
     ],
     [ // Act 2 — codes and archives
-      [['Which Roman leader gave his name to the simple letter-shift cipher?', ['caesar'], 'Julius…'],
+      [['Which Roman leader gave his name to the simple letter-shift cipher?', ['caesar', 'cesar', 'cesare'], 'Julius…'],
        ['In Morse code, which three-letter distress signal is  ... --- ...  ?', ['sos'], 'Three letters, same forwards and backwards.'],
        ['In Morse code, which letter is a single dot?', ['e'], 'The most common letter in English.'],
-       ['Which country\'s military used the Enigma machine in the Second World War?', ['germany', 'german'], 'Its capital is Berlin.']],
+       ['Which country\'s military used the Enigma machine in the Second World War?', ['germany', 'german', 'allemagne', 'alemania', 'deutschland', 'germania'], 'Its capital is Berlin.']],
       [['At which English country estate was the Enigma code broken? (two words, "…… Park")', ['bletchley'], 'B……… Park, in Buckinghamshire.'],
        ['What is the surname of the mathematician most famous for breaking Enigma?', ['turing'], 'Alan T…'],
-       ['Which stone, found in 1799, unlocked Egyptian hieroglyphs?', ['rosetta'], 'It is in the British Museum.'],
+       ['Which stone, found in 1799, unlocked Egyptian hieroglyphs?', ['rosetta', 'rosette'], 'It is in the British Museum.'],
        ['What is the name of the cipher that swaps A↔Z, B↔Y, C↔X?', ['atbash'], 'It starts "At…".']],
       [['What is the surname of the French scholar who deciphered Egyptian hieroglyphs in 1822?', ['champollion'], 'Jean-François Ch…'],
        ['The Vigenère cipher was first described in 1553 by which Italian? (surname)', ['bellaso'], 'Giovan Battista B…'],
@@ -116,10 +116,10 @@
        ['Which undeciphered illustrated manuscript is kept at Yale\'s Beinecke Library?', ['voynich'], 'Named after a book dealer, Wilfrid V…']],
     ],
     [ // Act 3 — trains and travel
-      [['The ticket stub says "Gare du Nord". In which city is that station?', ['paris'], 'The capital of France.'],
-       ['What is the capital city of Portugal?', ['lisbon', 'lisboa'], 'It starts with L.'],
+      [['The ticket stub says "Gare du Nord". In which city is that station?', ['paris', 'parigi'], 'The capital of France.'],
+       ['What is the capital city of Portugal?', ['lisbon', 'lisboa', 'lisbonne', 'lissabon', 'lisbona'], 'It starts with L.'],
        ['What is the three-letter airport code for London Heathrow?', ['lhr'], 'L-H-…'],
-       ['Which city was the famous end of the Orient Express line, once called Constantinople?', ['istanbul'], 'It is in Türkiye.']],
+       ['Which city was the famous end of the Orient Express line, once called Constantinople?', ['istanbul', 'estambul'], 'It is in Türkiye.']],
       [['Which London station is the Eurostar terminus?', ['stpancras', 'saintpancras', 'pancras'], 'St P……… International.'],
        ['What is the three-letter airport code for Paris Charles de Gaulle?', ['cdg'], 'The initials of the name.'],
        ['What is the three-letter airport code for Tokyo Haneda?', ['hnd'], 'H-N-…'],
@@ -162,15 +162,15 @@
     cipher: {
       title: 'Crack the code', icon: '🗝️', par: 150,
       make(c) {
-        const r = c.r, phrase = pick(r, PHRASES), word = pick(r, WORDS);
+        const r = c.r, phrase = pick(r, I.list('phrases', PHRASES)), word = pick(r, I.list('words', WORDS));
         let text, plain, how, hint, strip = false;
         const mode = c.level === 0 ? 'caesar' : c.level === 1 ? pick(r, ['morse', 'a1z26', 'atbash']) : pick(r, ['binary', 'caesarx', 'vig']);
-        if (mode === 'caesar') { const k = ri(r, 2, 5); plain = phrase; text = caesar(plain, k); how = `Every letter was moved ${k} places forward in the alphabet. Move each one ${k} places back.`; strip = true; hint = `The first word is ${plain.split(' ')[0]}.`; }
-        else if (mode === 'morse') { plain = phrase; text = plain.split(' ').map(w => [...w].map(ch => MORSE[ch]).join(' ')).join('  /  '); how = 'Dots and dashes. A slash separates words. A Morse chart is easy to find online.'; hint = `It starts with the letter ${plain[0]} and has two words.`; }
-        else if (mode === 'a1z26') { plain = phrase; text = plain.split(' ').map(w => [...w].map(ch => AZ.indexOf(ch) + 1).join('-')).join('  /  '); how = 'Each number is a letter\'s place in the alphabet.'; hint = `1 = A, 2 = B… The first word is ${plain.split(' ')[0]}.`; }
-        else if (mode === 'atbash') { plain = phrase; text = plain.replace(/[A-Z]/g, ch => AZ[25 - AZ.indexOf(ch)]); how = 'The alphabet was mirrored: A became Z, B became Y, and so on.'; hint = `The first word is ${plain.split(' ')[0]}.`; }
-        else if (mode === 'binary') { plain = word; text = [...plain].map(ch => ch.charCodeAt(0).toString(2).padStart(8, '0')).join(' '); how = 'Eight-bit binary, one byte per letter. A binary-to-text converter online will read it.'; hint = `It is a ${plain.length}-letter word starting with ${plain[0]}.`; }
-        else if (mode === 'caesarx') { const k = ri(r, 6, 19); plain = phrase; text = caesar(plain, k); how = 'A letter-shift cipher, but nobody wrote down the shift. Try them, or use an online Caesar solver.'; hint = `The shift is ${k}.`; }
+        if (mode === 'caesar') { const k = ri(r, 2, 5); plain = phrase; text = caesar(plain, k); how = L`Every letter was moved ${k} places forward in the alphabet. Move each one ${k} places back.`; strip = true; hint = L`The first word is ${plain.split(' ')[0]}.`; }
+        else if (mode === 'morse') { plain = phrase; text = plain.split(' ').map(w => [...w].map(ch => MORSE[ch]).join(' ')).join('  /  '); how = 'Dots and dashes. A slash separates words. A Morse chart is easy to find online.'; hint = L`It starts with the letter ${plain[0]} and has two words.`; }
+        else if (mode === 'a1z26') { plain = phrase; text = plain.split(' ').map(w => [...w].map(ch => AZ.indexOf(ch) + 1).join('-')).join('  /  '); how = 'Each number is a letter\'s place in the alphabet.'; hint = L`1 = A, 2 = B… The first word is ${plain.split(' ')[0]}.`; }
+        else if (mode === 'atbash') { plain = phrase; text = plain.replace(/[A-Z]/g, ch => AZ[25 - AZ.indexOf(ch)]); how = 'The alphabet was mirrored: A became Z, B became Y, and so on.'; hint = L`The first word is ${plain.split(' ')[0]}.`; }
+        else if (mode === 'binary') { plain = word; text = [...plain].map(ch => ch.charCodeAt(0).toString(2).padStart(8, '0')).join(' '); how = 'Eight-bit binary, one byte per letter. A binary-to-text converter online will read it.'; hint = L`It is a ${plain.length}-letter word starting with ${plain[0]}.`; }
+        else if (mode === 'caesarx') { const k = ri(r, 6, 19); plain = phrase; text = caesar(plain, k); how = 'A letter-shift cipher, but nobody wrote down the shift. Try them, or use an online Caesar solver.'; hint = L`The shift is ${k}.`; }
         else { const key = 'MAGPIE'; plain = phrase; let i = 0; text = plain.replace(/[A-Z]/g, ch => AZ[(AZ.indexOf(ch) + AZ.indexOf(key[i++ % key.length])) % 26]); how = 'A Vigenère cipher. The keyword is the thief\'s own nickname.'; hint = 'The keyword is MAGPIE. An online Vigenère decoder will do the rest.'; }
         return { ask: 'What does the message say?', text, how, strip, hint, input: { ph: 'Decoded message' }, check: v => norm(v) === norm(plain) };
       },
@@ -187,18 +187,18 @@
         const n = c.level === 2 ? 6 : 5;
         const gen = f => Array.from({ length: n + 1 }, (_, i) => f(i));
         if (c.level === 0) {
-          if (r() < .5) { const a = ri(r, 2, 15), d = ri(r, 3, 9); seq = gen(i => a + d * i); hint = `Add ${d} each time.`; }
+          if (r() < .5) { const a = ri(r, 2, 15), d = ri(r, 3, 9); seq = gen(i => a + d * i); hint = L`Add ${d} each time.`; }
           else { const a = ri(r, 2, 5); seq = gen(i => a * 2 ** i); hint = 'Each number is double the one before.'; }
         } else if (c.level === 1) {
           const t = ri(r, 0, 2);
-          if (t === 0) { const k = ri(r, 1, 9); seq = gen(i => (i + 2) ** 2 + k); hint = `Square numbers, plus ${k}.`; }
+          if (t === 0) { const k = ri(r, 1, 9); seq = gen(i => (i + 2) ** 2 + k); hint = L`Square numbers, plus ${k}.`; }
           else if (t === 1) { const a = ri(r, 1, 6), b = ri(r, 2, 8); seq = [a, b]; while (seq.length <= n) seq.push(seq.at(-1) + seq.at(-2)); hint = 'Add the two numbers before it.'; }
-          else { const a = ri(r, 3, 12), x = ri(r, 2, 5), y = ri(r, 6, 11); seq = [a]; for (let i = 0; i < n; i++) seq.push(seq.at(-1) + (i % 2 ? y : x)); hint = `The steps alternate: +${x}, +${y}.`; }
+          else { const a = ri(r, 3, 12), x = ri(r, 2, 5), y = ri(r, 6, 11); seq = [a]; for (let i = 0; i < n; i++) seq.push(seq.at(-1) + (i % 2 ? y : x)); hint = L`The steps alternate: +${x}, +${y}.`; }
         } else {
           const t = ri(r, 0, 2);
-          if (t === 0) { const k = ri(r, 1, 7); seq = gen(i => (i + 1) * (i + 2) + k); hint = `n × (n+1), plus ${k}.`; }
-          else if (t === 1) { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37], o = ri(r, 0, 4), k = ri(r, 2, 4); seq = gen(i => P[i + o] * k); hint = `Prime numbers, each times ${k}.`; }
-          else { const a = ri(r, 1, 4), k = ri(r, 1, 3); seq = [a]; for (let i = 0; i < n; i++) seq.push(seq.at(-1) * 2 + k); hint = `Double it, then add ${k}.`; }
+          if (t === 0) { const k = ri(r, 1, 7); seq = gen(i => (i + 1) * (i + 2) + k); hint = L`n × (n+1), plus ${k}.`; }
+          else if (t === 1) { const P = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37], o = ri(r, 0, 4), k = ri(r, 2, 4); seq = gen(i => P[i + o] * k); hint = L`Prime numbers, each times ${k}.`; }
+          else { const a = ri(r, 1, 4), k = ri(r, 1, 3); seq = [a]; for (let i = 0; i < n; i++) seq.push(seq.at(-1) * 2 + k); hint = L`Double it, then add ${k}.`; }
         }
         const ans = seq.pop();
         return { ask: 'Which number comes next?', seq, hint, input: { ph: 'Next number', num: true }, check: v => norm(v) === String(ans) };
@@ -214,7 +214,7 @@
         const items = slots.map((sl, i) => ({ x: 6 + (sl + .2 + r() * .6) * (88 / total), y: 12 + r() * 76, rot: ri(r, -25, 25), ch: i < nd ? String(ri(r, 0, 9)) : pick(r, [...'BEGKRSXZ']), digit: i < nd }));
         const frames = Array.from({ length: 4 }, (_, i) => ({ x: 4 + i * 24 + r() * 6, y: 8 + r() * 30, w: 14 + r() * 6, h: 22 + r() * 22 }));
         const ans = items.filter(i => i.digit).sort((a, b) => a.x - b.x).map(i => i.ch).join('');
-        return { ask: `Find the ${nd} gold digits and enter them from left to right.` + (nx ? ' Ignore the blue letters.' : ''), items, frames, rad: [95, 75, 58][c.level], hint: `The code starts with ${ans[0]} and ends with ${ans.at(-1)}.`, input: { ph: `${nd} digits`, num: true }, check: v => norm(v) === ans };
+        return { ask: L`Find the ${nd} gold digits and enter them from left to right.` + (nx ? ' ' + tr('Ignore the blue letters.') : ''), items, frames, rad: [95, 75, 58][c.level], hint: L`The code starts with ${ans[0]} and ends with ${ans.at(-1)}.`, input: { ph: L`${nd} digits`, num: true }, check: v => norm(v) === ans };
       },
       mount(el, s) {
         const box = h('div', 'torch'); box.style.setProperty('--rad', s.rad + 'px');
@@ -235,7 +235,7 @@
         const bags = people.filter(p => p.bag).length, hats = people.filter(p => p.hat).length, lb = people.filter(p => p.left && p.bag).length;
         const ask = ['How many people carried a case?', 'Enter two digits: how many carried a case, then how many wore a hat.', 'Enter three numbers in a row: people with a case walking right-to-left, people wearing hats, and people in total.'][c.level];
         const ans = [String(bags), `${bags}${hats}`, `${lb}${hats}${n}`][c.level];
-        return { ask, people, dur, hint: `${n} people cross the corridor in total.`, input: { ph: 'Digits only', num: true }, check: v => norm(v) === ans };
+        return { ask, people, dur, hint: L`${n} people cross the corridor in total.`, input: { ph: 'Digits only', num: true }, check: v => norm(v) === ans };
       },
       mount(el, s, api) {
         const cv = h('canvas', 'screen'); cv.width = 640; cv.height = 300; const g = cv.getContext('2d');
@@ -260,7 +260,7 @@
           g.fillStyle = 'rgba(160,190,255,.05)'; g.fillRect(0, (now / 6) % 340 - 40, 640, 34);
           g.font = '700 16px monospace'; g.fillStyle = '#ff6b7d';
           if (t < s.dur) { if (Math.floor(t * 2) % 2) { g.beginPath(); g.arc(22, 22, 6, 0, 7); g.fill(); } g.fillText('REC', 36, 28); }
-          else { g.fillStyle = '#eef1ff'; g.textAlign = 'center'; g.fillText('END OF CLIP — replay below', 320, 150); g.textAlign = 'left'; }
+          else { g.fillStyle = '#eef1ff'; g.textAlign = 'center'; g.fillText(tr('END OF CLIP — replay below'), 320, 150); g.textAlign = 'left'; }
           g.fillStyle = '#9aa4d6'; g.fillText('CAM 07  23:0' + Math.min(9, 4 + Math.floor(t / 4)) + ':' + String(Math.floor(t * 4) % 60).padStart(2, '0'), 430, 28);
           if (cv.isConnected) raf = requestAnimationFrame(draw);
         };
@@ -275,7 +275,7 @@
         const r = c.r, n = [4, 5, 7][c.level], nums = Array.from({ length: n }, () => ri(r, 10, 99));
         const a = ri(r, 1, n - 1), b = ri(r, a + 1, n);
         const sum = c.level === 2;
-        return { nums, gap: [1500, 1200, 850][c.level], replayCost: [0, 10, 15][c.level], ask: sum ? `Add the ${ord(a)} and the ${ord(b)} number together.` : `Enter the ${ord(a)} number followed by the ${ord(b)} number.`, hint: `The ${ord(a)} number was ${nums[a - 1]}.`, input: { ph: sum ? 'The sum' : '4 digits', num: true }, check: v => norm(v) === (sum ? String(nums[a - 1] + nums[b - 1]) : `${nums[a - 1]}${nums[b - 1]}`) };
+        return { nums, gap: [1500, 1200, 850][c.level], replayCost: [0, 10, 15][c.level], ask: sum ? L`Add the ${ord(a)} and the ${ord(b)} number together.` : L`Enter the ${ord(a)} number followed by the ${ord(b)} number.`, hint: L`The ${ord(a)} number was ${nums[a - 1]}.`, input: { ph: sum ? 'The sum' : '4 digits', num: true }, check: v => norm(v) === (sum ? String(nums[a - 1] + nums[b - 1]) : `${nums[a - 1]}${nums[b - 1]}`) };
       },
       mount(el, s, api) {
         const f = h('div', 'flash', '· · ·'), b = h('button', 'btn gold', '▶ Play the broadcast'); let played = false, busy = false;
@@ -283,10 +283,10 @@
           if (busy) return;
           if (played && s.replayCost) api.cost(-s.replayCost, 'replayed the broadcast');
           played = busy = true; b.disabled = true; let i = 0;
-          const step = () => { if (!f.isConnected) return; if (i >= s.nums.length) { f.textContent = '— end —'; busy = false; b.disabled = false; b.textContent = s.replayCost ? `↺ Replay (−${s.replayCost}s)` : '↺ Replay'; return; } f.textContent = s.nums[i++]; f.classList.remove('tick'); void f.offsetWidth; f.classList.add('tick'); api.sfx('tick'); setTimeout(step, s.gap); };
+          const step = () => { if (!f.isConnected) return; if (i >= s.nums.length) { f.textContent = '— end —'; busy = false; b.disabled = false; b.textContent = s.replayCost ? L`↺ Replay (−${s.replayCost}s)` : tr('↺ Replay'); return; } f.textContent = s.nums[i++]; f.classList.remove('tick'); void f.offsetWidth; f.classList.add('tick'); api.sfx('tick'); setTimeout(step, s.gap); };
           step();
         };
-        el.append(f, b, h('p', 'note', `${s.nums.length} numbers will flash by, one at a time. Write them down in order.`));
+        el.append(f, b, h('p', 'note', L`${s.nums.length} numbers will flash by, one at a time. Write them down in order.`));
       },
     },
 
@@ -305,8 +305,8 @@
         }
         const rot = c.level === 2 ? pick(r, [1, 3]) : 0; // on Hard the map is turned: "North" is not up
         // moves are stored in map directions; show them in compass words that match the rotated compass
-        const shown = moves.map(([d, n]) => c.level === 1 ? `${D[d][3]} ${n}` : `${D[(d - rot + 4) % 4][2]} ${n}`);
-        return { ask: 'Start on the gold square and follow the directions. Which square do you end on?', g, labels, start, shown, rot, hint: `The answer is in row ${y + 1} (counting from the top).`, input: { ph: 'Letter or digit' }, check: v => norm(v) === norm(labels[y * g + x]) };
+        const shown = moves.map(([d, n]) => c.level === 1 ? `${D[d][3]} ${n}` : tr(D[(d - rot + 4) % 4][2]) + ' ' + n);
+        return { ask: 'Start on the gold square and follow the directions. Which square do you end on?', g, labels, start, shown, rot, hint: L`The answer is in row ${y + 1} (counting from the top).`, input: { ph: 'Letter or digit' }, check: v => norm(v) === norm(labels[y * g + x]) };
       },
       mount(el, s) {
         const row = h('div', 'row'); const mv = h('div', 'moves grow'); s.shown.forEach(m => mv.append(h('span', '', m)));
@@ -352,13 +352,13 @@
       make(c) {
         const r = c.r, pool = c.level === 0 ? ['red', 'blue', 'green', 'yellow'] : ['red', 'blue', 'green', 'yellow', 'orange', 'purple'];
         const cols = shuffle(r, pool).slice(0, c.level === 2 ? 2 : 1);
-        return { cols, need: [.2, .28, .34][c.level], ask: cols.length > 1 ? `Photograph something ${cols[0]}, then something ${cols[1]}. Each colour should fill most of the picture.` : `Find something ${cols[0]} near you and photograph it so the colour fills most of the picture.`, hint: 'Clothes, book covers, fruit and mugs work well. Get close and use good light.' };
+        return { cols, need: [.2, .28, .34][c.level], ask: cols.length > 1 ? L`Photograph something ${cols[0]}, then something ${cols[1]}. Each colour should fill most of the picture.` : L`Find something ${cols[0]} near you and photograph it so the colour fills most of the picture.`, hint: 'Clothes, book covers, fruit and mugs work well. Get close and use good light.' };
       },
       mount(el, s, api) {
         let step = 0; const row = h('div', 'row'), sw = h('div', 'swatch'), info = h('div', 'grow'), msg = h('p', 'ask'), fb = h('p', 'note'); info.append(msg, fb);
         const shot = h('img', 'shot'); shot.hidden = true; shot.alt = 'Your last photo'; row.append(sw, info, shot);
         const b = h('button', 'btn gold', '📷 Open camera');
-        const show = () => { const c = s.cols[step]; sw.style.setProperty('--sw', HUES[c].css); msg.textContent = `Scanner wants: ${c.toUpperCase()}` + (s.cols.length > 1 ? `  (${step + 1}/${s.cols.length})` : ''); };
+        const show = () => { const c = s.cols[step]; sw.style.setProperty('--sw', HUES[c].css); msg.textContent = L`Scanner wants: ${tr(c).toUpperCase()}` + (s.cols.length > 1 ? `  (${step + 1}/${s.cols.length})` : ''); };
         b.onclick = () => api.capture('environment', cv => {
           const w = cv.width, hh = cv.height, d = cv.getContext('2d').getImageData(w * .2, hh * .2, w * .6, hh * .6).data;
           const count = {}; let tot = 0;
@@ -370,8 +370,8 @@
           }
           shot.src = cv.toDataURL('image/jpeg', .6); shot.hidden = false;
           const want = s.cols[step], share = (count[want] || 0) / tot;
-          if (share >= s.need) { step++; if (step >= s.cols.length) return api.solve(); api.sfx('ok'); fb.textContent = 'Locked. Next colour.'; show(); }
-          else { const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0]; fb.textContent = top && top[0] !== want && top[1] / tot > .15 ? `That reads as mostly ${top[0]}. Try again with something ${want}.` : `Only ${Math.round(share * 100)}% ${want}. Get closer so the colour fills the frame.`; api.sfx('bad'); }
+          if (share >= s.need) { step++; if (step >= s.cols.length) return api.solve(); api.sfx('ok'); fb.textContent = tr('Locked. Next colour.'); show(); }
+          else { const top = Object.entries(count).sort((a, b) => b[1] - a[1])[0]; fb.textContent = top && top[0] !== want && top[1] / tot > .15 ? L`That reads as mostly ${top[0]}. Try again with something ${want}.` : L`Only ${Math.round(share * 100)}% ${want}. Get closer so the colour fills the frame.`; api.sfx('bad'); }
         });
         show(); el.append(row, b, h('p', 'note', 'A missed scan costs nothing. No camera on this device? Choose any photo, or skip the task below.'));
       },
@@ -395,18 +395,18 @@
         const test = ru => ({ none: cnt(ru.col) === 0, many: cnt(ru.col) > 1, one: cnt(ru.col) === 1, last: wires[n - 1] === ru.col, first: wires[0] === ru.col })[ru.cond];
         const sec = sections[n], hit = sec.rules.find(test);
         const ans = !hit ? sec.def - 1 : hit.act.pos ? hit.act.pos - 1 : hit.act.of === 'first' ? wires.indexOf(hit.act.col) : wires.lastIndexOf(hit.act.col);
-        return { wires, sections, ans, ask: 'One of these wires is safe to cut. You cannot see the rules. Describe your wires to your partner.', hint: `It is not the ${ord(ans === 0 ? 2 : 1)} wire.` };
+        return { wires, sections, ans, ask: 'One of these wires is safe to cut. You cannot see the rules. Describe your wires to your partner.', hint: L`It is not the ${ord(ans === 0 ? 2 : 1)} wire.` };
       },
       mount(el, s, api) {
         const box = h('div', 'wires');
-        s.wires.forEach((w, i) => { const b = h('button', 'wire'); b.style.setProperty('--wc', WIRE_COL[w]); b.setAttribute('aria-label', `Cut wire ${i + 1}, ${w}`); b.append(h('span', 'num', i + 1), h('span', 'w'), h('span', 'nm', w)); b.onclick = () => { if (i === s.ans) { b.classList.add('cut'); api.solve(); } else api.wrong('Wrong wire. The alarm chirps.'); }; box.append(b); });
+        s.wires.forEach((w, i) => { const b = h('button', 'wire'); b.style.setProperty('--wc', WIRE_COL[w]); b.setAttribute('aria-label', L`Cut wire ${i + 1}, ${w}`); b.append(h('span', 'num', i + 1), h('span', 'w'), h('span', 'nm', w)); b.onclick = () => { if (i === s.ans) { b.classList.add('cut'); api.solve(); } else api.wrong('Wrong wire. The alarm chirps.'); }; box.append(b); });
         el.append(box, h('p', 'note', 'Wires are numbered from the top. Tap a wire to cut it.'));
       },
       manual(el, s) {
-        const T = { none: c => `there are no ${c} wires`, many: c => `there is more than one ${c} wire`, one: c => `there is exactly one ${c} wire`, last: c => `the last wire is ${c}`, first: c => `the first wire is ${c}` };
-        const A = a => a.pos ? `cut the ${ord(a.pos)} wire` : `cut the ${a.of} ${a.col} wire`;
+        const T = { none: c => L`there are no ${c} wires`, many: c => L`there is more than one ${c} wire`, one: c => L`there is exactly one ${c} wire`, last: c => L`the last wire is ${c}`, first: c => L`the first wire is ${c}` };
+        const A = a => a.pos ? L`cut the ${ord(a.pos)} wire` : a.of === 'first' ? L`cut the first ${a.col} wire` : L`cut the last ${a.col} wire`;
         const d = h('div', 'manual-rules'); d.append(h('p', 'note', 'Ask how many wires there are and their colours from top to bottom. Use the first rule that is true.'));
-        Object.entries(s.sections).forEach(([k, sec]) => { d.append(h('h3', '', `${k} wires`)); const ol = h('ol'); sec.rules.forEach((ru, i) => ol.append(h('li', '', `${i ? 'Otherwise, if' : 'If'} ${T[ru.cond](ru.col)}, ${A(ru.act)}.`))); ol.append(h('li', '', `Otherwise, cut the ${ord(sec.def)} wire.`)); d.append(ol); });
+        Object.entries(s.sections).forEach(([k, sec]) => { d.append(h('h3', '', L`${k} wires`)); const ol = h('ol'); sec.rules.forEach((ru, i) => ol.append(h('li', '', i ? L`Otherwise, if ${T[ru.cond](ru.col)}, ${A(ru.act)}.` : L`If ${T[ru.cond](ru.col)}, ${A(ru.act)}.`))); ol.append(h('li', '', L`Otherwise, cut the ${ord(sec.def)} wire.`)); d.append(ol); });
         el.append(d);
       },
     },
@@ -420,7 +420,7 @@
           const chosen = shuffle(r, [0, 1, 2, 3, 4, 5]).slice(0, need);
           const keys = cols[ci].filter((_, i) => chosen.includes(i));
           if (cols.some((col, i) => i !== ci && keys.every(k => col.includes(k)))) continue;
-          return { cols, keys, pad: shuffle(r, keys), ask: 'These symbols must be pressed in a secret order. Describe them to your partner, who holds the order.', hint: `Start with ${keys[0]}.` };
+          return { cols, keys, pad: shuffle(r, keys), ask: 'These symbols must be pressed in a secret order. Describe them to your partner, who holds the order.', hint: L`Start with ${keys[0]}.` };
         }
       },
       mount(el, s, api) {
@@ -430,13 +430,13 @@
       },
       manual(el, s) {
         el.append(h('p', 'note', s.cols.length > 1 ? 'Find the one column that contains all of their symbols. They press them from top to bottom of that column.' : 'They press their symbols in this order, top to bottom.'));
-        const d = h('div', 'cols'); s.cols.forEach((col, i) => { const c = h('div', 'gcol'); c.append(h('small', '', 'COL ' + (i + 1))); col.forEach(g => c.append(h('span', '', g))); d.append(c); }); el.append(d);
+        const d = h('div', 'cols'); s.cols.forEach((col, i) => { const c = h('div', 'gcol'); c.append(h('small', '', L`COL ${i + 1}`)); col.forEach(g => c.append(h('span', '', g))); d.append(c); }); el.append(d);
       },
     },
 
     badge: {
       title: 'Show your badge', icon: '🪪', par: 40,
-      make(c) { return { ask: 'Type the badge ID you were given in the opening briefing.', hint: `Your badge ID was ${c.badge}.`, input: { ph: 'e.g. K7-4Q2' }, check: v => norm(v) === norm(c.badge) }; },
+      make(c) { return { ask: 'Type the badge ID you were given in the opening briefing.', hint: L`Your badge ID was ${c.badge}.`, input: { ph: 'e.g. K7-4Q2' }, check: v => norm(v) === norm(c.badge) }; },
       mount(el) { el.append(h('p', 'note', 'It was shown once, next to your role card. Check your notes.')); },
     },
   };
@@ -463,22 +463,22 @@
   const FINAL = { 4: 'PIER', 5: 'CRYPT', 6: 'BELFRY', 7: 'CISTERN', 8: 'BOATYARD', 9: 'AERODROME' };
   function vaultFor(game, act, active, kh) {
     const r = makeRng(`${game.seed}|${game.run}|vault${act}`), holders = active.filter(p => p !== kh);
-    const L = Math.min(9, Math.max(4, holders.length));
-    const code = act === 3 ? [...FINAL[L]] : Array.from({ length: L }, () => String(ri(r, 0, 9)));
-    const cols = shuffle(r, VCOL).slice(0, L), give = holders.length ? holders : [kh];
+    const len = Math.min(9, Math.max(4, holders.length));
+    const code = act === 3 ? [...FINAL[len]] : Array.from({ length: len }, () => String(ri(r, 0, 9)));
+    const cols = shuffle(r, VCOL).slice(0, len), give = holders.length ? holders : [kh];
     const frags = shuffle(r, code.map((ch, i) => i)).map((pos, n) => {
       const pid = give[n % give.length], lv = (game.levels || {})[pid] ?? 1, d = +code[pos];
-      let label = `${ord(pos + 1)} ${act === 3 ? 'letter' : 'digit'}`, value = code[pos], color = null, eq = false;
+      let label = act === 3 ? L`${ord(pos + 1)} letter` : L`${ord(pos + 1)} digit`, value = code[pos], color = null, eq = false;
       if (act === 1) { label = cols[pos][0]; color = cols[pos][1]; }
       if (act === 2) {
-        label = `Dial ${pos + 1}`; eq = true;
+        label = L`Dial ${pos + 1}`; eq = true;
         if (lv === 0) { const a = ri(r, 0, d); value = `${a} + ${d - a}`; }
         else if (lv === 1) { const b = ri(r, 2, 9), a = d + b; value = `${a} − ${b}`; }
-        else { const a = ri(r, 3, 9), b = ri(r, 3, 9), k = ((d - a * b) % 10 + 10) % 10; value = `last digit of ${a} × ${b} + ${k}`; }
+        else { const a = ri(r, 3, 9), b = ri(r, 3, 9), k = ((d - a * b) % 10 + 10) % 10; value = L`last digit of ${a} × ${b} + ${k}`; }
       }
       return { pid, pos, label, value, color, eq };
     });
-    return { L, code: code.join(''), letters: act === 3, slots: code.map((_, i) => act === 1 ? { label: cols[i][0], color: cols[i][1] } : { label: act === 2 ? 'DIAL ' + (i + 1) : String(i + 1) }), frags };
+    return { L: len, code: code.join(''), letters: act === 3, slots: code.map((_, i) => act === 1 ? { label: cols[i][0], color: cols[i][1] } : { label: act === 2 ? L`DIAL ${i + 1}` : String(i + 1) }), frags };
   }
 
   // Between-act twists: one per act break, different every run.
