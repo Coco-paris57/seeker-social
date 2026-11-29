@@ -1,0 +1,12 @@
+# Render blueprint for the Keyhole escape game (escape-game/).
+services:
+  - type: web
+    name: keyhole-escape-party
+    runtime: node
+    plan: free
+    rootDir: escape-game
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /api/ping
+    branch: claude/compassionate-volta-p3xckt
+    autoDeploy: true
