@@ -351,7 +351,7 @@ async function applyAssessment(conversation, a, { guestWrote = false } = {}) {
        ON CONFLICT(conversation_id) DO UPDATE SET body = excluded.body, send_at = excluded.send_at, status = 'suggested', note = ''`,
       conversation.id, withLink(a.followUp.text, checkinLinkOf(conversation)).slice(0, 2000), followUpTime(a.followUp.hours),
     );
-  } else if (!a.followUp && current?.status === 'suggested' && a.mood !== 'unhappy') {
+  } else if (!a.followUp && current?.status === 'suggested' && !current.note && a.mood !== 'unhappy') { // one with a note is waiting for a person to read why it came back
     q.run('DELETE FROM followups WHERE id = ?', current.id); // no longer needed
   }
   emitConversation(conversation.id, 'conversation');
@@ -825,8 +825,48 @@ export async function approveDraft(messageId, user, { text, remember = false, sc
   audit(user.id, edited ? 'draft.approve_edited' : 'draft.approve', `message ${draft.id}`);
   const message = q.get('SELECT * FROM messages WHERE id = ?', draft.id);
   await deliver(conversation, message);
+  // A holding note rewritten into the real reply, or an approved answer, may settle a request still waiting in the inbox.
+  if (edited || draft.kind === 'answer') await settleLater(conversation, finalText, user);
   return { message, knowledgeId };
 }
+
+/**
+ * The team has written to the guest themselves (an edited draft, a message typed in the chat, a
+ * reply sent on Airbnb). A request still waiting in the inbox may now be dealt with: if the reply
+ * answers it, the request is closed with that reply as its answer and the reply is learned from;
+ * if it answers part of it, the request stays, without its suggested reply, saying what is left.
+ * Runs after the message has gone; it never holds up sending.
+ */
+export async function settleRequests(conversation, text, user) {
+  const reply = String(text || '').trim();
+  if (reply.length < 40) return 0;
+  let closed = 0;
+  for (const t of q.all("SELECT * FROM tickets WHERE conversation_id = ? AND status = 'open'", conversation.id)) {
+    try {
+      const asked = q.all("SELECT body FROM messages WHERE conversation_id = ? AND role = 'guest' AND id >= COALESCE(?, 0) ORDER BY id LIMIT 6", conversation.id, t.guest_message_id).map((m) => clip(m.body, 800));
+      const v = await llm.requestAnswered({ request: `${t.summary}\n${t.question}`, guestMessages: asked, reply: clip(reply, 3000) });
+      if (v.answered === 'yes') {
+        if (q.run("UPDATE tickets SET status = 'closed', answer = ?, answered_by = ?, answered_at = datetime('now'), suggestion = NULL WHERE id = ? AND status = 'open'", reply.slice(0, 4000), user?.id ?? null, t.id).changes === 0) continue;
+        rememberApproval(conversation, { summary: t.summary }, reply, { id: user?.id ?? null }, true); // the team's own answer: the pattern for next time
+        audit(user?.id ?? null, 'ticket.settled', `ticket ${t.id}: answered by a reply sent in the chat`);
+        closed++;
+      } else if (v.answered === 'partly') {
+        q.run("UPDATE tickets SET suggestion = NULL, question = substr(question || char(10) || char(10) || ?, 1, 4000) WHERE id = ? AND status = 'open'",
+          `The team has already replied to the guest on part of this. Still open: ${v.stillOpen || 'check what the reply did not cover.'}`, t.id);
+      } else continue;
+      emitConversation(conversation.id, 'ticket', { ticketId: t.id });
+    } catch (e) {
+      console.error(`Checking request ${t.id} against a reply: ${e.message}`);
+    }
+  }
+  if (closed) {
+    if (!q.get("SELECT 1 FROM tickets WHERE conversation_id = ? AND status = 'open'", conversation.id) && !q.get("SELECT 1 FROM messages WHERE conversation_id = ? AND status = 'pending'", conversation.id)) q.run('UPDATE conversations SET needs_reply = 0 WHERE id = ?', conversation.id);
+    emitAdmin('todo');
+    reassess(conversation.id);
+  }
+  return closed;
+}
+const settleLater = (conversation, text, user) => settleRequests(conversation, text, user).catch((e) => console.error(`Settling requests: ${e.message}`));
 
 /**
  * A team member tells the assistant what to change in a draft (or gives it the missing fact), and
@@ -873,6 +913,7 @@ export async function rejectDraft(messageId, user, { replyText, remember = false
     const added = teamAttachments(conversation, attachments);
     message = await sendMessage(conversation, 'team', sendText, { createdBy: user.id, meta: { replaces: draft.id, ...(sendText !== replyText.trim() ? { english: replyText.trim() } : {}), ...(added.length ? { attachments: added } : {}) } });
     fileSent(added, message.id);
+    await settleLater(conversation, replyText.trim(), user);
     if (draft.kind === 'answer') rememberApproval(conversation, meta, replyText, user, true); // the team's own reply is the pattern to follow
     if (remember) {
       knowledgeId = saveKnowledge({

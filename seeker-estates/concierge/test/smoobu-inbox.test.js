@@ -364,3 +364,44 @@ test('the number on the To do tab is the number of items on the list', async () 
   assert.equal(inbox.counts.todo, list.tasks.length + list.followUps.length);
   assert.equal(list.badge, inbox.counts.todo);
 });
+
+test('messages from before a booking was confirmed come in as history: the site\'s header line and anything the team already answered need no reply', async () => {
+  const { channelHeader } = await import('../src/routes/webhooks.js');
+  assert.ok(channelHeader("Demande d'information: £486.75 · 5 voyageurs") && channelHeader('Inquiry: $320.00 · 2 guests'));
+  assert.ok(!channelHeader('Is there parking? We are 5 guests and it costs £20 elsewhere.\nThanks') && !channelHeader('What time is check-in?'));
+  setSetting('channelAuto', false);
+  q.run("INSERT INTO reservations(id, property_id, first_name, last_name, guest_name, arrival, departure, channel) VALUES(7300, ?, 'Una', 'Hale', 'Una Hale', date('now', '+2 days'), date('now', '+3 days'), 'Airbnb')", ctx.propertyId);
+  const thread = [
+    { id: 9400, type: 1, message: 'Is the flat available on those dates, and do you take a security deposit?' }, // written as an enquiry
+    { id: 9401, type: 2, message: 'Hi Una,\nYes, the flat is available for those dates, and a security deposit is taken on the online check-in page.\nMany thanks,' }, // answered on Airbnb
+    { id: 9402, type: 1, message: "Demande d'information: £486.75 · 5 voyageurs" }, // put there by the booking site on confirmation
+  ];
+  fake.messages = async (id) => (id === 7300 ? thread : []);
+  const before = outbox.length;
+  await handleSmoobuEvent({ action: 'newMessage', data: { id: 9402, sender: 'guest', booking: { id: 7300 } } });
+  const c = () => q.get('SELECT * FROM conversations WHERE reservation_id = 7300');
+  const count = (where) => q.get(`SELECT COUNT(*) AS n FROM messages WHERE conversation_id = ? AND ${where}`, c().id).n;
+  assert.equal(count('1 = 1'), 3); // the whole thread is in the chat
+  assert.equal(count("status = 'pending'"), 0); // nothing for the team to approve
+  assert.equal(q.get('SELECT COUNT(*) AS n FROM tickets WHERE conversation_id = ?', c().id).n, 0); // and no request
+  assert.equal(c().needs_reply, 0);
+  assert.equal(outbox.length, before);
+  const team = await signIn(srv.base);
+  const shown = (await team('GET', `/api/admin/conversations/${c().id}`)).json.messages;
+  assert.deepEqual(shown.map((m) => [m.role, m.history]), [['guest', true], ['team', true], ['guest', false]]);
+
+  // A real question afterwards is handled as usual, with the earlier exchange as context.
+  thread.push({ id: 9403, type: 1, message: 'How do I use the washing machine?' });
+  await handleSmoobuEvent({ action: 'newMessage', data: { id: 9403, sender: 'guest', booking: { id: 7300 } } });
+  assert.equal(count("status = 'pending'"), 1);
+  assert.equal(c().needs_reply, 1);
+
+  // First sight of a thread whose last guest message a person has already answered on the booking site: nothing to do.
+  q.run("INSERT INTO reservations(id, property_id, first_name, last_name, guest_name, arrival, departure, channel) VALUES(7301, ?, 'Ian', 'Moss', 'Ian Moss', date('now', '+2 days'), date('now', '+3 days'), 'Airbnb')", ctx.propertyId);
+  fake.messages = async (id) => (id === 7301 ? [{ id: 9410, type: 1, message: 'Can we check in at 2pm instead of 3pm?' }, { id: 9411, type: 2, message: 'Hi Ian, yes, you can check in at 2pm on the day, no problem at all. Many thanks,' }] : []);
+  await handleSmoobuEvent({ action: 'newMessage', data: { id: 9410, sender: 'guest', booking: { id: 7301 } } });
+  const c2 = q.get('SELECT * FROM conversations WHERE reservation_id = 7301');
+  assert.equal(c2.needs_reply, 0);
+  assert.equal(q.get("SELECT COUNT(*) AS n FROM messages WHERE conversation_id = ? AND status = 'pending'", c2.id).n, 0);
+  setSetting('channelAuto', true);
+});

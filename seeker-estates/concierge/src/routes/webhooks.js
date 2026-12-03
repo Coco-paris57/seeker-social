@@ -12,6 +12,7 @@ import { channelInboxOn, webhookToken, webhookTokenPlain } from '../channel.js';
 import { upsellType } from '../bot.js';
 import { offerCovers } from '../tasks.js';
 import { syncThread } from '../thread-sync.js';
+import { outsideReply } from '../llm.js';
 
 export const webhooks = express.Router();
 
@@ -122,6 +123,16 @@ export async function handleSmoobuEvent(event) {
 }
 
 /** Bring one guest message from Smoobu (Airbnb, Booking.com, email) into a conversation. */
+/**
+ * The line a booking site puts at the top of a thread by itself ("Demande d'information: £486.75 ·
+ * 5 voyageurs", "Inquiry: $320.00 · 2 guests"). The guest did not write it and it needs no answer.
+ */
+export const channelHeader = (text) => {
+  const t = String(text || '').trim();
+  return t.length < 120 && !t.includes('\n') && /[£$€]\s?\d|\d\s?(€|£|\$|EUR|GBP|USD)/.test(t)
+    && /\b(voyageurs?|guests?|g[äa]ste?|hu[ée]spedes?|ospiti?|h[óo]spedes?|gasten|g[æa]ster|personnes?)\b/i.test(t) && /[·:|-]/.test(t);
+};
+
 export async function importGuestMessage(bookingId, messageId) {
   const api = smoobu();
   if (!api || !Number.isInteger(bookingId) || !Number.isInteger(messageId)) return;
@@ -130,10 +141,12 @@ export async function importGuestMessage(bookingId, messageId) {
   let reservation;
   let text;
   let fromGuest = false;
+  let thread = [];
   try {
     if (!q.get('SELECT 1 FROM reservations WHERE id = ?', bookingId)) await syncReservation(bookingId);
     reservation = q.get('SELECT * FROM reservations WHERE id = ? AND cancelled != 1', bookingId); // a booking, or an enquiry before one
-    const message = reservation && (await api.messages(bookingId)).find((m) => m.id === messageId);
+    thread = reservation ? await api.messages(bookingId) : [];
+    const message = thread.find((m) => m.id === messageId);
     // Type 1 is a message from the guest; type 2 is one we sent. The webhook's own "sender" is not trusted.
     fromGuest = message?.type === 1;
     text = fromGuest ? String(message.message || '').trim() || plain(message.htmlMessage) : '';
@@ -150,12 +163,45 @@ export async function importGuestMessage(bookingId, messageId) {
   if (attachmentOnly) text = ATTACHMENT_NOTE;
 
   let conversation = q.get("SELECT * FROM conversations WHERE channel = 'smoobu' AND reservation_id = ?", bookingId);
+  const firstSeen = !conversation;
   if (!conversation) {
     const id = q.insert(
       "INSERT INTO conversations(property_id, reservation_id, channel, guest_name, verified) VALUES(?, ?, 'smoobu', ?, 1)",
       reservation.property_id, bookingId, reservation.guest_name || `${reservation.first_name} ${reservation.last_name}`.trim(),
     );
     conversation = q.get('SELECT * FROM conversations WHERE id = ?', id);
+  }
+  // The first message we see for a booking is often not the first in its thread: the guest may have
+  // written as an enquiry, and the team answered on the booking site, before it was confirmed. That
+  // history is brought in as it stands, already dealt with, so the assistant knows what was said
+  // and does not ask the team to answer it again.
+  if (firstSeen) {
+    for (const m of thread) {
+      if (!Number.isInteger(m.id) || m.id >= messageId || ![1, 2].includes(m.type)) continue;
+      const body = String(m.message || '').trim() || plain(m.htmlMessage);
+      if (!body) continue;
+      q.run('INSERT OR IGNORE INTO smoobu_seen(message_id) VALUES(?)', m.id);
+      if (m.type === 1) q.run("INSERT INTO messages(conversation_id, role, body, meta, sent_at) VALUES(?, 'guest', ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now'))", conversation.id, body.slice(0, 4000), JSON.stringify({ smoobuMessageId: m.id, handled: 1, history: true }));
+      else q.run("INSERT INTO messages(conversation_id, role, body, status, kind, meta, sent_at) VALUES(?, 'team', ?, 'sent', 'answer', ?, strftime('%Y-%m-%d %H:%M:%f', 'now'))", conversation.id, body.slice(0, 4000), JSON.stringify({ smoobuMessageId: m.id, history: true }));
+    }
+  }
+  // Nothing to answer: the booking site's own header line, or a message the team has already replied to on the booking site.
+  const header = !attachmentOnly && channelHeader(text);
+  // Only on first sight of a thread (a live message has nothing after it yet), and only when a person replied: an automatic welcome is not an answer.
+  let answered = false;
+  const later = firstSeen && !header ? thread.filter((m) => m.type === 2 && Number.isInteger(m.id) && m.id > messageId).map((m) => String(m.message || '').trim() || plain(m.htmlMessage)).filter(Boolean) : [];
+  for (const reply of later) {
+    try {
+      if ((await outsideReply({ guestMessages: [text], reply: reply.slice(0, 1500) })).kind === 'answer') { answered = true; break; }
+    } catch (e) {
+      console.error(`Reading an earlier reply for booking ${bookingId}: ${e.message}`); // unsure: the assistant handles the message as usual
+    }
+  }
+  if (header || answered) {
+    const hid = q.insert("INSERT INTO messages(conversation_id, role, body, meta, sent_at) VALUES(?, 'guest', ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now'))", conversation.id, text.slice(0, 4000), JSON.stringify({ smoobuMessageId: messageId, handled: 1, ...(header ? { channelHeader: true } : { history: true }) }));
+    q.run("UPDATE conversations SET last_message_at = datetime('now') WHERE id = ?", conversation.id);
+    emitConversation(conversation.id, 'message', { messageId: hid });
+    return;
   }
   const id = q.insert("INSERT INTO messages(conversation_id, role, body, meta, sent_at) VALUES(?, 'guest', ?, ?, strftime('%Y-%m-%d %H:%M:%f', 'now'))", conversation.id, text.slice(0, 4000), JSON.stringify({ smoobuMessageId: messageId, ...(attachmentOnly ? { handled: 1, channelAttachment: true } : {}) }));
   q.run("UPDATE conversations SET last_message_at = datetime('now'), needs_reply = 1, archived = 0 WHERE id = ?", conversation.id);

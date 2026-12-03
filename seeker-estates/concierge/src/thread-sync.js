@@ -3,7 +3,7 @@
 // so the thread is complete, the guest is no longer shown as waiting, and the assistant knows
 // what was already said.
 import { q } from './db.js';
-import { checkStillNeeded, reassess, recheckScheduled, rememberApproval } from './bot.js';
+import { checkStillNeeded, reassess, recheckScheduled, rememberApproval, settleRequests } from './bot.js';
 import { emitAdmin, emitConversation } from './notify.js';
 import { smoobu } from './smoobu.js';
 import { htmlToText } from './util.js';
@@ -79,6 +79,8 @@ async function afterOutsideReply(conversation, text, messageId) {
     console.error(`Learning from an outside reply: ${e.message}`);
   }
   learnStyle().catch((e) => console.error(`Team style: ${e.message}`));
+  // A reply sent on Airbnb or Booking.com may also be the answer to a request waiting in the inbox.
+  await settleRequests(conversation, text, null).catch((e) => console.error(`Settling requests: ${e.message}`));
   const drafts = q.all("SELECT * FROM messages WHERE conversation_id = ? AND status = 'pending' AND kind != 'scheduled'", conversation.id);
   let answered = drafts.length === 0 && !q.get("SELECT 1 FROM tickets WHERE conversation_id = ? AND status = 'open'", conversation.id);
   for (const d of drafts) {

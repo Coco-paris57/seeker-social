@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import { config, SETTING_DEFAULTS } from '../config.js';
 import { q, getRaw, getSettings, setSetting, audit, parseJson } from '../db.js';
 import { createUser, endTeamSession, hashPassword, requireAdmin, requireUser, startTeamSession, currentUser, verifyPassword } from '../auth.js';
-import { english, toGuestLanguage, redraftDraft, reassess, teamAttachments, answerTicket, approvalStats, approveDraft, closeTicket, previewTicketReply, propertyMode, rejectDraft, sendMessage, SENSITIVE_CATEGORIES, stageOf } from '../bot.js';
+import { english, toGuestLanguage, redraftDraft, settleRequests, reassess, teamAttachments, answerTicket, approvalStats, approveDraft, closeTicket, previewTicketReply, propertyMode, rejectDraft, sendMessage, SENSITIVE_CATEGORIES, stageOf } from '../bot.js';
 import { CATEGORIES } from '../llm.js';
 import { bus, emitAdmin, emitConversation, notifyTeam, vapidPublicKey } from '../notify.js';
 import { refreshTeamRecords, syncAll } from '../sync.js';
@@ -56,7 +56,7 @@ function messageOut(m, names = userNames()) {
     automatic: !!meta.auto, edited: !!meta.edited, original: meta.original || null, ticketId: meta.ticketId || null,
     deliveryError: meta.deliveryError || null, external: !!meta.external, learned: !!meta.learned, withheldReason: meta.withheldReason || null, checkNote: meta.checkNote || null,
     // A draft read in English that goes out in the guest's language; once sent, the English that was agreed.
-    redrafted: m.status === 'pending' ? meta.redrafted || 0 : 0,
+    redrafted: m.status === 'pending' ? meta.redrafted || 0 : 0, history: !!meta.history,
     sendIn: m.status === 'pending' && meta.sendIn && !english(meta.sendIn) ? meta.sendIn : null, english: m.status === 'sent' ? meta.english || null : null,
     attachments: (m.role === 'guest' ? q.all('SELECT token, kind FROM files WHERE message_id = ?', m.id) : meta.attachments || []).map((a) => adminFile(a)), links: meta.links || [],
     authorName: names[m.created_by] || names[meta.approvedBy] || names[meta.answeredBy] || null,
@@ -394,6 +394,8 @@ admin.post('/conversations/:id/reply', async (req, res) => {
   const m = await sendMessage(c, 'team', sendText, { createdBy: req.user.id, meta: { ...(files.length ? { attachments: files } : {}), ...(sendText !== text ? { english: text } : {}) } });
   for (const f of files) q.run('UPDATE files SET message_id = COALESCE(message_id, ?) WHERE token = ?', m.id, f.token);
   audit(req.user.id, 'conversation.reply', `conversation ${c.id}`);
+  // A reply typed in the chat may be the answer to a request still waiting in the inbox.
+  if (text) await settleRequests(c, text, req.user).catch((e) => console.error(`Settling requests: ${e.message}`));
   res.status(201).json({ message: messageOut(m) });
 });
 
