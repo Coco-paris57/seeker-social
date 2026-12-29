@@ -67,7 +67,7 @@ Each cell shows mean market occupancy (Δ STLY), mean P50, and [pickup in points
 **User logs since 24 Dec 07:00Z: 12 listing-level entries, all by Reyhan's login, 24 Dec 14:57:30–15:01:59Z, from one IP address. There are 0 group and 0 account entries, and 0 entries on 25 Dec.**
 - These saves sit behind the 24 Dec 14:58–15:05Z push wave. Each push followed a save 16–66 s earlier: P12 14:58:03, P11 14:58:33, P06 14:59:18, SEG 15:00:53, Mile End Vrbo 15:01:26, 13 EW 15:02:17, Camden Vrbo 15:05:51.
 - **The 24 Dec 07:16–07:26Z wave and the 25 Dec 00:11Z / 05:53Z pushes have no save behind them at any level.** That is the pricelabs auditor's item.
-- Reads leave no log entries. This connector runs as the same user id (ctx25).
+- Reads leave no log entries. PriceLabs login question for Corentin: see the run summary (not recorded in the repo).).
 
 | Listing | Save (24 Dec, Z) | `prices.csv` 24 → 25 Dec | Market on those nights | Market read |
 |---|---|---|---|---|

@@ -46,7 +46,7 @@ Batch: P04 (plus 1455, its unsynced Airbnb copy) and P12, with numbers only for 
    - **PriceLabs has not seen the booking.** The P04 `last_refreshed_at` is 24 Dec 07:17:50Z, and 15-17 Jan still show open at £126/£126/£123. So `occupancy_next_30` of **37% (was 40%) is window roll and excludes the sale.** With it, the next 30 nights are 14 of 30 = **47%** vs market 21% (inference from Smoobu reservations + the PriceLabs calendar).
    - Brief's question on `total_gbp`: £286.87 (incl. £142 cleaning; commission £66.48) is far below the £426 card. What `total_gbp` holds is **NOT CHECKED** here; it is not called a leak (see a-airbnb-rules / a-extra-guest).
 2. **1455 still sells 2-5 Jan (day 56), and now also sells over the new 15-17 Jan stay** (table below).
-3. **P12: two new saves by Reyhan on 24 Dec** (listing log; same user id 209350 as the read-only connector, see the brief):
+3. **P12: two new saves by Reyhan on 24 Dec** (listing log):
    - **14:57:30Z:** 24-25 Dec -12% -> **-20%, min 3**. Room on 25 Dec £232 -> **£212**. The night is unsold (`occupancy` 0), and min 3 still makes tonight unbookable as a 1-2 night stay.
    - **14:57:41Z:** 2-9 Jan -5% -> **-10%**. 2-5 Jan are booked, so only 6-9 Jan is affected: 6 Jan 211 -> 196, 7 Jan 210 -> 198, 8 Jan 196 -> 204 (engine), 9 Jan 190 -> 181.
    - The P12 push of 24 Dec 14:58:03Z (wave b) came **22 s after the 14:57:41Z save**, so that push had a save behind it (for the pricelabs auditor).
