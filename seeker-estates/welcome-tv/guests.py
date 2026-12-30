@@ -29,13 +29,16 @@ def _hhmm(value, fallback):
 def current_stay(bookings, apartment_id, now, default_checkout=DEFAULT_CHECKOUT):
     """Pick the booking whose guest is in the flat at `now` (London time).
 
+    `apartment_id` is one Smoobu apartment id, or a list when a flat is listed twice.
+
     On a changeover day the departing guest stays on screen until their
     check-out time, then the arriving guest takes over.
     """
+    ids = {str(i) for i in (apartment_id if isinstance(apartment_id, (list, tuple)) else [apartment_id])}
     today = now.date()
     staying, leaving, arriving = [], [], []
     for b in bookings:
-        if str((b.get("apartment") or {}).get("id")) != str(apartment_id):
+        if str((b.get("apartment") or {}).get("id")) not in ids:
             continue
         if b.get("is-blocked-booking") or b.get("type") == "cancellation":
             continue

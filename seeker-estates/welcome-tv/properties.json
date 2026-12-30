@@ -1,5 +1,5 @@
 {
- "_about": "One entry per flat. Empty fields simply do not show on screen. 'smoobu' is the Smoobu apartment id used to find the current guest; null = no guest name. lat/lon are approximate and only used for the weather. Screen addresses are not stored here: they are derived from the WELCOME_TV_SECRET environment variable (python3 server.py --urls).",
+ "_about": "One entry per TV screen, numbered as Corentin set on 30 Dec 2026 (these P-numbers are the screen numbers, not the revenue-run refs). 'flat' is the Smoobu listing name, for our reference only. 'name' is the area shown on screen. 'smoobu' lists the Smoobu apartment ids used to find the current guest (two when one flat is listed twice). Empty fields simply do not show. lat/lon are from Smoobu and only used for the weather. Screen addresses are not stored here: they are derived from the WELCOME_TV_SECRET environment variable (python3 server.py --urls).",
  "tagline": "London homes, properly run.",
  "booking_url": "https://seekerestates.myweb.smoobu.com?utm_source=tv&utm_medium=in-stay&utm_campaign=welcome-screen",
  "booking_note": "Save 10% compared with Airbnb and Booking.com",
@@ -7,11 +7,14 @@
  "properties": [
   {
    "ref": "P01",
-   "name": "Canary Wharf",
-   "smoobu": 3320302,
-   "lat": 51.497,
-   "lon": -0.022,
-   "station": "Canary Wharf (Jubilee/Elizabeth)",
+   "flat": "Abbey Rd 4Bed Flat -Step away The Beatles Crossing",
+   "name": "St John's Wood",
+   "smoobu": [
+    3166592
+   ],
+   "lat": 51.5323,
+   "lon": -0.1787,
+   "station": "St John's Wood",
    "wifi": {
     "ssid": "",
     "password": ""
@@ -24,78 +27,13 @@
   },
   {
    "ref": "P02",
-   "name": "Ladbroke Grove",
-   "smoobu": 2999946,
-   "lat": 51.517,
-   "lon": -0.21,
-   "station": "Ladbroke Grove",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P03",
-   "name": "Bayswater",
-   "smoobu": null,
-   "lat": 51.513,
-   "lon": -0.187,
-   "station": "Bayswater / Paddington",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P04",
-   "name": "Barking",
-   "smoobu": 3562176,
-   "lat": 51.538,
-   "lon": 0.078,
-   "station": "Barking",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P05",
-   "name": "St John's Wood",
-   "smoobu": 3166592,
-   "lat": 51.532,
-   "lon": -0.178,
-   "station": "St John's Wood",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P06",
+   "flat": "Elegant 2Bed Marylebone Stay | Great Location",
    "name": "Marylebone",
-   "smoobu": 3288517,
-   "lat": 51.52,
-   "lon": -0.155,
+   "smoobu": [
+    3288517
+   ],
+   "lat": 51.5215,
+   "lon": -0.1559,
    "station": "Baker Street",
    "wifi": {
     "ssid": "",
@@ -108,12 +46,15 @@
    "guide_url": ""
   },
   {
-   "ref": "P07",
-   "name": "Woolwich",
-   "smoobu": 3288427,
-   "lat": 51.492,
-   "lon": 0.069,
-   "station": "Woolwich Arsenal (Elizabeth)",
+   "ref": "P03",
+   "flat": "12 Eagle House",
+   "name": "Hoxton",
+   "smoobu": [
+    3593000
+   ],
+   "lat": 51.5346,
+   "lon": -0.0906,
+   "station": "",
    "wifi": {
     "ssid": "",
     "password": ""
@@ -125,12 +66,15 @@
    "guide_url": ""
   },
   {
-   "ref": "P08",
-   "name": "Islington",
-   "smoobu": 3318167,
-   "lat": 51.541,
-   "lon": -0.102,
-   "station": "Angel / Highbury & Islington",
+   "ref": "P04",
+   "flat": "19 Eagle House",
+   "name": "Hoxton",
+   "smoobu": [
+    3593001
+   ],
+   "lat": 51.5346,
+   "lon": -0.0906,
+   "station": "",
    "wifi": {
     "ssid": "",
     "password": ""
@@ -142,12 +86,15 @@
    "guide_url": ""
   },
   {
-   "ref": "P09",
-   "name": "Greenwich",
-   "smoobu": 3318172,
-   "lat": 51.479,
-   "lon": -0.012,
-   "station": "Greenwich / Cutty Sark",
+   "ref": "P05",
+   "flat": "Barking",
+   "name": "Barking",
+   "smoobu": [
+    3562176
+   ],
+   "lat": 51.5325,
+   "lon": 0.0736,
+   "station": "Barking",
    "wifi": {
     "ssid": "",
     "password": ""
@@ -159,28 +106,14 @@
    "guide_url": ""
   },
   {
-   "ref": "P10",
-   "name": "Ealing",
-   "smoobu": 3318177,
-   "lat": 51.529,
-   "lon": -0.293,
-   "station": "Hanger Lane",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P11",
+   "ref": "P06",
+   "flat": "Stylish Camden 2-Bed Next to Camden Station",
    "name": "Camden",
-   "smoobu": 3064196,
-   "lat": 51.543,
-   "lon": -0.137,
+   "smoobu": [
+    3064196
+   ],
+   "lat": 51.5423,
+   "lon": -0.1386,
    "station": "Camden Road / Camden Town",
    "wifi": {
     "ssid": "",
@@ -193,28 +126,15 @@
    "guide_url": ""
   },
   {
-   "ref": "P12",
-   "name": "Mile End",
-   "smoobu": 2699998,
-   "lat": 51.524,
-   "lon": -0.035,
-   "station": "Mile End",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P13",
+   "ref": "P07",
+   "flat": "Top-Floor 2Bed with Private Terrace in W12 + Bright 2BR w/Terrace in W12 (same flat, two Smoobu listings)",
    "name": "Shepherd's Bush",
-   "smoobu": 3064856,
-   "lat": 51.506,
-   "lon": -0.222,
+   "smoobu": [
+    3064856,
+    3090701
+   ],
+   "lat": 51.5088,
+   "lon": -0.2342,
    "station": "Shepherd's Bush",
    "wifi": {
     "ssid": "",
@@ -227,63 +147,15 @@
    "guide_url": ""
   },
   {
-   "ref": "P14",
-   "name": "Primrose Hill",
-   "smoobu": 3267077,
-   "lat": 51.541,
-   "lon": -0.155,
-   "station": "Chalk Farm / Camden Town",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P15",
-   "name": "Bow",
-   "smoobu": null,
-   "lat": 51.521,
-   "lon": -0.018,
-   "station": "Devons Road (DLR)",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P16",
-   "name": "Little Venice",
-   "smoobu": null,
-   "lat": 51.523,
-   "lon": -0.184,
-   "station": "Warwick Avenue",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P17",
+   "ref": "P08",
+   "flat": "Scott Ellis Gardens",
    "name": "St John's Wood",
-   "smoobu": null,
-   "lat": 51.532,
-   "lon": -0.17,
-   "station": "St John's Wood",
+   "smoobu": [
+    3588993
+   ],
+   "lat": 51.5283,
+   "lon": -0.1762,
+   "station": "",
    "wifi": {
     "ssid": "",
     "password": ""
@@ -295,45 +167,14 @@
    "guide_url": ""
   },
   {
-   "ref": "P18",
-   "name": "Fulham",
-   "smoobu": null,
-   "lat": 51.479,
-   "lon": -0.196,
-   "station": "Fulham Broadway",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P19",
-   "name": "Kings Langley (Herts)",
-   "smoobu": null,
-   "lat": 51.706,
-   "lon": -0.438,
-   "station": "Kings Langley",
-   "wifi": {
-    "ssid": "",
-    "password": ""
-   },
-   "checkout_time": "",
-   "essentials": [],
-   "nearby": [],
-   "contact": "",
-   "guide_url": ""
-  },
-  {
-   "ref": "P20",
+   "ref": "P09",
+   "flat": "Waterford Court",
    "name": "Canary Wharf",
-   "smoobu": 3547481,
-   "lat": 51.503,
-   "lon": -0.02,
+   "smoobu": [
+    3547481
+   ],
+   "lat": 51.496,
+   "lon": -0.0159,
    "station": "",
    "wifi": {
     "ssid": "",

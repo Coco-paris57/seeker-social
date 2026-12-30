@@ -32,7 +32,7 @@ Edit its entry in `properties.json`. Anything left empty does not show.
 - `nearby` — up to three places (the station is added automatically)
 - `contact` — one line at the bottom, e.g. a WhatsApp number
 - `guide_url` — a fixed guide link; otherwise the guest's own Smoobu guide link is used
-- `smoobu` — Smoobu apartment id; `null` means no guest name (P03, P15–P19 today)
+- `smoobu` — the flat's Smoobu apartment id(s); two when one flat is listed twice (P07)
 
 ## Put it online (Render)
 `render.yaml` at the top of the repository describes the service.

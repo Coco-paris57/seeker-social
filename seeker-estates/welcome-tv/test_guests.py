@@ -29,6 +29,10 @@ class CurrentStay(unittest.TestCase):
         self.assertEqual(current_stay(bookings, 1, at(30, 10, 59))["first_name"], "Ben")
         self.assertEqual(current_stay(bookings, 1, at(30, 11, 0))["first_name"], "Ana")
 
+    def test_flat_listed_twice(self):
+        bookings = [b(8, "2026-12-28", "2027-01-02", "Kim")]
+        self.assertEqual(current_stay(bookings, [7, 8], at(30, 20))["first_name"], "Kim")
+
     def test_empty_after_checkout(self):
         self.assertIsNone(current_stay([b(1, "2026-12-27", "2026-12-30")], 1, at(30, 12)))
 

@@ -204,13 +204,13 @@ def main():
     if "--urls" in sys.argv:
         base = os.environ.get("WELCOME_TV_BASE_URL", "https://<your-host>").rstrip("/")
         for p in app.props.values():
-            print(f'{p["ref"]:5} {p.get("name", ""):24} {base}/tv/{p["key"]}')
+            print(f'{p["ref"]:5} {p.get("flat") or p.get("name", ""):52.52} {base}/tv/{p["key"]}')
         return
     port = int(os.environ.get("PORT", "8787"))
     if app.props:                    # shown once in the host's private log, so the addresses can be copied
         print("Screen addresses (add them after the site address):", flush=True)
         for p in app.props.values():
-            print(f'  {p["ref"]:5} {p.get("name", ""):24} /tv/{p["key"]}', flush=True)
+            print(f'  {p["ref"]:5} {p.get("flat") or p.get("name", ""):52.52} /tv/{p["key"]}', flush=True)
     print(f"Welcome TV on port {port}" + (" — demo screen at /tv/demo" if demo else ""), flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), make_handler(app)).serve_forever()
 
