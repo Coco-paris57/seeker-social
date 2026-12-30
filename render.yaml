@@ -1,0 +1,26 @@
+# Render blueprint for the TV welcome screen (seeker-estates/welcome-tv).
+# Render dashboard > New > Blueprint > this repository. It asks for the two Smoobu values.
+services:
+  - type: web
+    name: seeker-welcome-tv
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r seeker-estates/welcome-tv/requirements.txt
+    startCommand: python3 seeker-estates/welcome-tv/server.py
+    healthCheckPath: /healthz
+    buildFilter:                # the daily revenue commits must not redeploy the screen
+      paths:
+        - render.yaml
+        - seeker-estates/welcome-tv/**
+        - seeker-estates/revenue/rm/**
+        - seeker-estates/build/properties.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SMOOBU_API_KEY
+        sync: false
+      - key: SMOOBU_API_SECRET
+        sync: false
+      - key: WELCOME_TV_SECRET
+        generateValue: true

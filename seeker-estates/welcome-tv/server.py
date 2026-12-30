@@ -65,7 +65,7 @@ def load_config(demo=False):
 def screen_key(secret, ref):
     """The secret part of a flat's address, derived so that nothing secret lives in the repository."""
     digest = hmac.new(secret.encode(), ref.encode(), hashlib.sha256).digest()
-    return base64.urlsafe_b64encode(digest)[:16].decode()
+    return base64.b32encode(digest)[:10].decode().lower()      # lower-case letters and digits: typeable on a TV remote
 
 
 def qr_svg(text):
@@ -205,6 +205,10 @@ def main():
             print(f'{p["ref"]:5} {p.get("name", ""):24} {base}/tv/{p["key"]}')
         return
     port = int(os.environ.get("PORT", "8787"))
+    if app.props:                    # shown once in the host's private log, so the addresses can be copied
+        print("Screen addresses (add them after the site address):", flush=True)
+        for p in app.props.values():
+            print(f'  {p["ref"]:5} {p.get("name", ""):24} /tv/{p["key"]}', flush=True)
     print(f"Welcome TV on port {port}" + (" — demo screen at /tv/demo" if demo else ""), flush=True)
     ThreadingHTTPServer(("0.0.0.0", port), make_handler(app)).serve_forever()
 
