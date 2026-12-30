@@ -38,7 +38,7 @@
           border-radius: 1.1vw; padding: 1.5vw 1.6vw; margin-right: 1.4vw; display: flex; }
   .card:last-child { margin-right: 0; }
   #c-wifi { flex-grow: 1.35; }
-  #c-scan { flex-grow: 1.15; }
+  #c-scan, #c-chat { flex-grow: 1.15; }
   .card.hide { display: none; }
   .card .body { flex: 1; min-width: 0; }
   .card h2 { margin-bottom: 0.9vw; }
@@ -106,6 +106,14 @@
       <div class="body">
         <h2 class="label">Nearby</h2>
         <ul id="near-list"></ul>
+      </div>
+    </div>
+    <div class="card hide" id="c-chat">
+      <div class="qr" id="chat-qr"></div>
+      <div class="body">
+        <h2 class="label">Questions?</h2>
+        <div class="big">Scan to message us</div>
+        <div class="small muted">Chat with Seeker Concierge on your phone</div>
       </div>
     </div>
     <div class="card hide" id="c-scan">
@@ -183,8 +191,8 @@
     if (guide) {
       $("scan-qr").innerHTML = guide;
       text("scan-title", "Your stay");
-      text("scan-text", "Scan for your online check-in page");
-      text("scan-note", "Check-in details, house information and extras");
+      text("scan-text", "Scan for your check-in page");
+      text("scan-note", "Check-in details, house info and extras");
     } else if (S.booking_qr) {
       $("scan-qr").innerHTML = S.booking_qr;
       text("scan-title", "Stay with us again");
@@ -211,7 +219,10 @@
 
     var near = (S.station ? ["Station: " + S.station] : []).concat(S.nearby).slice(0, 4), ul = $("near-list"), i, li;
     for (i = 0; i < near.length; i++) { li = document.createElement("li"); li.textContent = near[i]; ul.appendChild(li); }
-    show("c-near", near.length);
+    if (S.chat_qr) $("chat-qr").innerHTML = S.chat_qr;
+    show("c-chat", S.chat_qr);
+    // Four cards fit across the screen; with all five, the two with scan codes matter more than Nearby.
+    show("c-near", near.length && !(S.wifi.ssid || S.wifi.text) + !S.essentials.length + !S.chat_qr > 0);
 
     var tips = S.essentials, dots = $("dots"), at = 0;
     show("c-know", tips.length);

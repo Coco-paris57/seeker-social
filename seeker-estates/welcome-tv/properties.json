@@ -4,6 +4,7 @@
  "booking_url": "https://seekerestates.myweb.smoobu.com?utm_source=tv&utm_medium=in-stay&utm_campaign=welcome-screen",
  "booking_note": "Save 10% compared with Airbnb and Booking.com",
  "contact": "",
+ "concierge_url": "https://seeker-concierge.onrender.com/stay",
  "properties": [
   {
    "ref": "P01",
@@ -23,7 +24,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P02",
@@ -43,7 +45,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P03",
@@ -63,7 +66,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P04",
@@ -83,7 +87,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P05",
@@ -103,7 +108,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P06",
@@ -123,7 +129,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P07",
@@ -144,7 +151,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P08",
@@ -164,7 +172,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   },
   {
    "ref": "P09",
@@ -184,7 +193,8 @@
    "essentials": [],
    "nearby": [],
    "contact": "",
-   "guide_url": ""
+   "guide_url": "",
+   "concierge_url": ""
   }
  ]
 }

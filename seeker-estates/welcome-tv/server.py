@@ -163,6 +163,7 @@ class App:
     def page(self, prop):
         wifi = self.wifi_for(prop) or {"ssid": "", "password": "", "text": ""}
         booking = self.cfg.get("booking_url", "")
+        chat = prop.get("concierge_url") or self.cfg.get("concierge_url", "")
         static = {
             "name": prop.get("name", ""), "station": prop.get("station", ""),
             "wifi": {"ssid": wifi["ssid"], "password": wifi["password"], "text": wifi["text"],
@@ -173,6 +174,7 @@ class App:
             "contact": prop.get("contact") or self.cfg.get("contact", ""),
             "guide_qr": qr_svg(prop["guide_url"]) if prop.get("guide_url") else "",
             "booking_qr": qr_svg(booking) if booking else "",
+            "chat_qr": qr_svg(chat) if chat else "",
             "booking_note": self.cfg.get("booking_note", ""),
             "tagline": self.cfg.get("tagline", ""),
         }

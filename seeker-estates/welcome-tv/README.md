@@ -36,6 +36,9 @@ Edit its entry in `properties.json`. Anything left empty does not show.
 - `essentials` — short house notes, shown one at a time, 12 seconds each
 - `nearby` — up to three places (the station is added automatically)
 - `contact` — one line at the bottom, e.g. a WhatsApp number
+- `concierge_url` — the flat's own Seeker Concierge chat link (`…/g/<code>`, from the concierge team
+  app under Properties). Left empty, the general chat link at the top of the file is used, and the
+  guest is asked which booking they are
 - `guide_url` — a fixed link for the scan code; otherwise the guest's own ChargeAutomation online
   check-in page is used (ChargeAutomation writes that link into the Smoobu booking note)
 - `smoobu` — the flat's Smoobu apartment id(s); two when one flat is listed twice (P07)
