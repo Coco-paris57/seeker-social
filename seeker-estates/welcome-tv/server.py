@@ -1,0 +1,213 @@
+"""Seeker Estates welcome screen for the TV in each flat.
+
+    python3 server.py            # real screens, guest names from Smoobu
+    python3 server.py --demo     # adds /tv/demo with sample content, no Smoobu needed
+    python3 server.py --urls     # print each property's screen address
+
+Each property has its own unguessable address, /tv/<key>, derived from the
+WELCOME_TV_SECRET environment variable (any long random text; changing it retires
+every address).
+Needs SMOOBU_API_KEY and SMOOBU_API_SECRET for guest names; without them the
+screen still runs and shows a general welcome.
+"""
+import base64
+import hashlib
+import hmac
+import html
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import segno
+
+from guests import LONDON, GuestSource
+
+HERE = Path(__file__).resolve().parent
+LOGO = HERE / "logo-reversed.svg"
+WEATHER_SECONDS = 1800
+
+DEMO = {
+    "ref": "DEMO", "key": "demo", "name": "Canary Wharf", "smoobu": None,
+    "lat": 51.5, "lon": -0.02, "station": "Canary Wharf (Jubilee / Elizabeth)",
+    "wifi": {"ssid": "Seeker-Guest", "password": "sample-password"},
+    "checkout_time": "11:00",
+    "essentials": ["Sample text: heating is on the wall panel in the hallway.",
+                   "Sample text: bins are in the store by the lift, ground floor.",
+                   "Sample text: please keep noise down after 22:00."],
+    "nearby": ["Sample place · 4 min walk", "Sample cafe · 6 min walk", "Sample market · 10 min walk"],
+    "contact": "Sample: WhatsApp 07000 000000", "guide_url": "",
+}
+DEMO_STAY = {"first_name": "Alex", "language": "en", "arrival": "", "departure": "",
+             "checkout_time": "11:00", "guide_url": "https://seekerestates.myweb.smoobu.com"}
+
+
+def load_config(demo=False):
+    cfg = json.loads((HERE / "properties.json").read_text())
+    secret = os.environ.get("WELCOME_TV_SECRET", "")
+    props = {}
+    if secret:                       # no secret, no real screens: addresses must not be guessable
+        for p in cfg["properties"]:
+            p["key"] = screen_key(secret, p["ref"])
+            props[p["key"]] = p
+    if demo:
+        props["demo"] = DEMO
+    return cfg, props
+
+
+def screen_key(secret, ref):
+    """The secret part of a flat's address, derived so that nothing secret lives in the repository."""
+    digest = hmac.new(secret.encode(), ref.encode(), hashlib.sha256).digest()
+    return base64.urlsafe_b64encode(digest)[:16].decode()
+
+
+def qr_svg(text):
+    """Inline SVG QR code, brand green on ivory, sized by CSS."""
+    svg = segno.make(text, error="m").svg_inline(scale=1, border=2, dark="#0F3D2E", light="#F6F1E7", omitsize=True)
+    return svg
+
+
+def wifi_payload(ssid, password):
+    def esc(s):
+        return re.sub(r'([\\;,:"])', r"\\\1", s)
+    if password:
+        return f"WIFI:T:WPA;S:{esc(ssid)};P:{esc(password)};;"
+    return f"WIFI:T:nopass;S:{esc(ssid)};;"
+
+
+class Weather:
+    """Current temperature and today's range from Open-Meteo (free, no key)."""
+
+    def __init__(self):
+        self._cache = {}
+        self._lock = threading.Lock()
+
+    def get(self, lat, lon):
+        if lat is None or lon is None:
+            return None
+        k = (lat, lon)
+        with self._lock:
+            hit = self._cache.get(k)
+            if hit and time.time() - hit[0] < WEATHER_SECONDS:
+                return hit[1]
+            value = hit[1] if hit else None
+            try:
+                q = urllib.parse.urlencode({
+                    "latitude": lat, "longitude": lon, "timezone": "Europe/London", "forecast_days": 1,
+                    "current": "temperature_2m,weather_code",
+                    "daily": "temperature_2m_max,temperature_2m_min"})
+                with urllib.request.urlopen(f"https://api.open-meteo.com/v1/forecast?{q}", timeout=10) as r:
+                    d = json.loads(r.read())
+                value = {"temp": round(d["current"]["temperature_2m"]),
+                         "code": int(d["current"]["weather_code"]),
+                         "high": round(d["daily"]["temperature_2m_max"][0]),
+                         "low": round(d["daily"]["temperature_2m_min"][0])}
+            except Exception:
+                pass                              # no weather is fine; the tile hides
+            self._cache[k] = (time.time(), value)
+            return value
+
+
+class App:
+    def __init__(self, demo=False, guests=None, weather=None):
+        self.cfg, self.props = load_config(demo)
+        self.guests = guests or GuestSource()
+        self.weather = weather or Weather()
+        self.template = (HERE / "screen.html").read_text()
+        self.started = str(int(time.time()))
+
+    def stay(self, prop):
+        if prop["key"] == "demo":
+            leaves = datetime.now(LONDON).date() + timedelta(days=3)
+            return dict(DEMO_STAY, departure=str(leaves))
+        return self.guests.stay(prop.get("smoobu"), prop.get("checkout_time") or "11:00")
+
+    def state(self, prop):
+        stay = self.stay(prop)
+        guest = None
+        if stay:
+            guest = {k: stay[k] for k in ("first_name", "language", "departure", "checkout_time")}
+            guest["guide_qr"] = qr_svg(stay["guide_url"]) if stay.get("guide_url") else ""
+        return {"guest": guest, "weather": self.weather.get(prop.get("lat"), prop.get("lon")),
+                "now": datetime.now(LONDON).strftime("%Y-%m-%dT%H:%M:%S"), "build": self.started}
+
+    def page(self, prop):
+        wifi = prop.get("wifi") or {}
+        booking = self.cfg.get("booking_url", "")
+        static = {
+            "name": prop.get("name", ""), "station": prop.get("station", ""),
+            "wifi": {"ssid": wifi.get("ssid", ""), "password": wifi.get("password", ""),
+                     "qr": qr_svg(wifi_payload(wifi["ssid"], wifi.get("password", ""))) if wifi.get("ssid") else ""},
+            "checkout_time": prop.get("checkout_time", ""),
+            "essentials": prop.get("essentials") or [],
+            "nearby": prop.get("nearby") or [],
+            "contact": prop.get("contact") or self.cfg.get("contact", ""),
+            "guide_qr": qr_svg(prop["guide_url"]) if prop.get("guide_url") else "",
+            "booking_qr": qr_svg(booking) if booking else "",
+            "booking_note": self.cfg.get("booking_note", ""),
+            "tagline": self.cfg.get("tagline", ""),
+        }
+        data = json.dumps({"static": static, "state": self.state(prop)}).replace("</", "<\\/")
+        return (self.template.replace("__TITLE__", html.escape(prop.get("name", "Welcome")))
+                .replace("__DATA__", data))
+
+
+def make_handler(app):
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code, body, ctype, cache="no-store"):
+            body = body if isinstance(body, bytes) else body.encode()
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", cache)
+            self.send_header("X-Robots-Tag", "noindex, nofollow")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def do_GET(self):
+            path = urllib.parse.urlsplit(self.path).path.rstrip("/")
+            if path == "/healthz":
+                return self._send(200, "ok", "text/plain")
+            if path == "/static/logo.svg":
+                return self._send(200, LOGO.read_bytes(), "image/svg+xml", "public, max-age=86400")
+            m = re.fullmatch(r"/tv/([A-Za-z0-9_-]+)(/state\.json)?", path)
+            prop = app.props.get(m.group(1)) if m else None
+            if not prop:
+                return self._send(404, "Not found", "text/plain")
+            if m.group(2):
+                return self._send(200, json.dumps(app.state(prop)), "application/json")
+            return self._send(200, app.page(prop), "text/html; charset=utf-8")
+
+        do_HEAD = do_GET
+
+        def log_message(self, fmt, *args):       # keep screen keys out of the logs
+            pass
+    return Handler
+
+
+def main():
+    demo = "--demo" in sys.argv
+    app = App(demo=demo)
+    if not os.environ.get("WELCOME_TV_SECRET"):
+        print("WELCOME_TV_SECRET is not set: only the demo screen is available.", flush=True)
+    if "--urls" in sys.argv:
+        base = os.environ.get("WELCOME_TV_BASE_URL", "https://<your-host>").rstrip("/")
+        for p in app.props.values():
+            print(f'{p["ref"]:5} {p.get("name", ""):24} {base}/tv/{p["key"]}')
+        return
+    port = int(os.environ.get("PORT", "8787"))
+    print(f"Welcome TV on port {port}" + (" — demo screen at /tv/demo" if demo else ""), flush=True)
+    ThreadingHTTPServer(("0.0.0.0", port), make_handler(app)).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

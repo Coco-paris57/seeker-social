@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>__TITLE__ · Seeker Estates</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #0B3125; cursor: none; }
+  body { color: #F6F1E7; font-family: "Plus Jakarta Sans", system-ui, "Helvetica Neue", Arial, sans-serif; font-size: 1.25vw; }
+  #stage { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; padding: 4.2vh 4vw 3.6vh;
+           display: flex; flex-direction: column; transition: transform 4s ease;
+           background: radial-gradient(120% 90% at 85% 0%, #1F5A44 0%, #0F3D2E 50%, #0B3125 100%); }
+  .serif { font-family: Fraunces, Georgia, "Times New Roman", serif; }
+    .label { font-weight: 500; font-size: 1.05vw; letter-spacing: 0.22em; text-transform: uppercase; color: #E9A27F; }
+  .muted { color: #DDE9E1; opacity: 0.85; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .brand { display: flex; align-items: center; }
+  .brand img { height: 5.6vw; width: auto; margin-left: -0.5vw; }
+  .brand .tag { font-size: 1.05vw; margin-left: 1.6vw; padding-left: 1.6vw; border-left: 1px solid rgba(246, 241, 231, 0.25); }
+  .when { text-align: right; }
+  #clock { font-size: 5.2vw; font-weight: 500; line-height: 1; letter-spacing: 0.01em; }
+  #date { font-size: 1.35vw; margin-top: 0.6vw; }
+  #weather { font-size: 1.35vw; margin-top: 0.3vw; }
+
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 1vh; }
+  .rule { width: 5vw; height: 0.2vw; background: #C8582F; margin: 1.5vw 0 1.3vw; }
+  #hello { font-size: 3vw; font-weight: 500; }
+  #guest { font-size: 7.2vw; font-weight: 500; font-style: italic; color: #E9A27F; padding-right: 0.3em; line-height: 1.25; margin-top: -0.4vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #stayline { font-size: 1.6vw; margin-top: 0.4vw; }
+
+  #cards { display: flex; align-items: stretch; }
+  .card { flex: 1 1 0; min-width: 0; background: rgba(246, 241, 231, 0.07); border: 1px solid rgba(246, 241, 231, 0.16);
+          border-radius: 1.1vw; padding: 1.5vw 1.6vw; margin-right: 1.4vw; display: flex; }
+  .card:last-child { margin-right: 0; }
+  #c-wifi { flex-grow: 1.35; }
+  #c-scan { flex-grow: 1.15; }
+  .card.hide { display: none; }
+  .card .body { flex: 1; min-width: 0; }
+  .card h2 { margin-bottom: 0.9vw; }
+  .qr { flex: none; width: 8vw; height: 8vw; background: #F6F1E7; border-radius: 0.6vw; margin-right: 1.3vw; overflow: hidden; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .big { font-size: 1.4vw; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+  #wifi-pass { overflow-wrap: anywhere; }
+  .small { font-size: 1.05vw; margin-top: 0.5vw; }
+  .kv { margin-bottom: 0.7vw; }
+  .kv .k { font-size: 0.95vw; }
+  ul { list-style: none; }
+  li { font-size: 1.15vw; line-height: 1.4; margin-bottom: 0.55vw; padding-left: 1.1vw; position: relative; }
+  li:before { content: ""; position: absolute; left: 0; top: 0.72vw; width: 0.4vw; height: 0.4vw; border-radius: 50%; background: #E9A27F; }
+  #rotator { font-size: 1.3vw; line-height: 1.45; min-height: 7.6vw; transition: opacity 0.8s ease; }
+  #dots { margin-top: 0.6vw; }
+  #dots i { display: inline-block; width: 0.45vw; height: 0.45vw; border-radius: 50%; background: #F6F1E7; opacity: 0.3; margin-right: 0.4vw; }
+  #dots i.on { background: #E9A27F; opacity: 1; }
+  footer { margin-top: 2.2vh; display: flex; justify-content: space-between; font-size: 1.05vw; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">
+      <img src="/static/logo.svg" alt="Seeker Estates">
+      <div class="tag muted" id="tagline"></div>
+    </div>
+    <div class="when">
+      <div id="clock">&nbsp;</div>
+      <div id="date" class="muted">&nbsp;</div>
+      <div id="weather" class="muted"></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="label" id="place"></div>
+    <div class="rule"></div>
+    <div id="hello" class="serif"></div>
+    <div id="guest" class="serif"></div>
+    <div id="stayline" class="muted"></div>
+  </main>
+
+  <div id="cards">
+    <div class="card hide" id="c-wifi">
+      <div class="qr" id="wifi-qr"></div>
+      <div class="body">
+        <h2 class="label">Wi-Fi</h2>
+        <div class="kv"><div class="k muted">Network</div><div class="big" id="wifi-ssid"></div></div>
+        <div class="kv"><div class="k muted">Password</div><div class="big" id="wifi-pass"></div></div>
+        <div class="small muted">Or scan with your phone camera to join</div>
+      </div>
+    </div>
+    <div class="card hide" id="c-know">
+      <div class="body">
+        <h2 class="label">Good to know</h2>
+        <div id="rotator"></div>
+        <div id="dots"></div>
+      </div>
+    </div>
+    <div class="card hide" id="c-near">
+      <div class="body">
+        <h2 class="label">Nearby</h2>
+        <ul id="near-list"></ul>
+      </div>
+    </div>
+    <div class="card hide" id="c-scan">
+      <div class="qr" id="scan-qr"></div>
+      <div class="body">
+        <h2 class="label" id="scan-title"></h2>
+        <div class="big" id="scan-text"></div>
+        <div class="small muted" id="scan-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="muted" id="contact"></div>
+    <div class="muted">seekerestates.com</div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var DATA = __DATA__;
+  var S = DATA.static, state = DATA.state, offset = 0;
+  var WELCOME = { en: "Welcome,", fr: "Bienvenue,", de: "Willkommen,", es: "Bienvenido,", it: "Benvenuto,",
+                  pt: "Bem-vindo,", nl: "Welkom,", pl: "Witamy,", sv: "Välkommen,", da: "Velkommen,",
+                  no: "Velkommen,", el: "Καλώς ήρθατε,", tr: "Hoş geldiniz," };
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                "October", "November", "December"];
+
+  function $(id) { return document.getElementById(id); }
+  function text(id, s) { $(id).textContent = s || ""; }
+  function show(id, on) { $(id).className = "card" + (on ? "" : " hide"); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  // London wall-clock time comes from the server, so a TV set to the wrong time zone still shows the right time.
+  function asUTC(iso) { return Date.parse(iso + "Z"); }
+  function setOffset() { offset = asUTC(state.now) - new Date().getTime(); }
+  function london() { return new Date(new Date().getTime() + offset); }
+  function longDate(d) { return DAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()]; }
+
+  function sky(code) {
+    if (code === 0) return "Clear";
+    if (code <= 2) return "Partly cloudy";
+    if (code === 3) return "Cloudy";
+    if (code <= 48) return "Fog";
+    if (code <= 57) return "Drizzle";
+    if (code <= 67) return "Rain";
+    if (code <= 77) return "Snow";
+    if (code <= 82) return "Showers";
+    if (code <= 86) return "Snow showers";
+    return "Thunderstorm";
+  }
+
+  function tick() {
+    var d = london();
+    text("clock", pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()));
+    text("date", longDate(d));
+  }
+
+  function renderState() {
+    var g = state.guest, w = state.weather;
+    text("hello", g && g.first_name ? (WELCOME[g.language] || WELCOME.en) : "Welcome to");
+    text("guest", g && g.first_name ? g.first_name : S.name || "London");
+    text("place", g && g.first_name ? S.name : "London");
+    var line = "";
+    if (g && g.departure) {
+      line = "Your stay runs until " + longDate(new Date(asUTC(g.departure + "T12:00:00"))) +
+             " · check-out by " + g.checkout_time;
+    } else if (S.checkout_time) {
+      line = "Check-out by " + S.checkout_time;
+    }
+    text("stayline", line);
+    text("weather", w ? w.temp + "°C · " + sky(w.code) + " · " + w.low + "° to " + w.high + "° today" : "");
+
+    var guide = (g && g.guide_qr) || S.guide_qr;
+    if (guide) {
+      $("scan-qr").innerHTML = guide;
+      text("scan-title", "Your guide");
+      text("scan-text", "Scan for your stay guide");
+      text("scan-note", "Directions, check-out and house information");
+    } else if (S.booking_qr) {
+      $("scan-qr").innerHTML = S.booking_qr;
+      text("scan-title", "Stay with us again");
+      text("scan-text", "Book direct with Seeker Estates");
+      text("scan-note", S.booking_note);
+    }
+    show("c-scan", guide || S.booking_qr);
+  }
+
+  function renderStatic() {
+    text("tagline", S.tagline);
+    text("contact", S.contact);
+    if (S.wifi.ssid) {
+      $("wifi-qr").innerHTML = S.wifi.qr;
+      text("wifi-ssid", S.wifi.ssid);
+      text("wifi-pass", S.wifi.password || "No password");
+    }
+    show("c-wifi", S.wifi.ssid);
+
+    var near = (S.station ? ["Station: " + S.station] : []).concat(S.nearby).slice(0, 4), ul = $("near-list"), i, li;
+    for (i = 0; i < near.length; i++) { li = document.createElement("li"); li.textContent = near[i]; ul.appendChild(li); }
+    show("c-near", near.length);
+
+    var tips = S.essentials, dots = $("dots"), at = 0;
+    show("c-know", tips.length);
+    if (tips.length) {
+      for (i = 0; i < tips.length && tips.length > 1; i++) dots.appendChild(document.createElement("i"));
+      var paint = function () {
+        text("rotator", tips[at]);
+        for (var j = 0; j < dots.children.length; j++) dots.children[j].className = j === at ? "on" : "";
+        $("rotator").style.opacity = 1;
+      };
+      paint();
+      if (tips.length > 1) setInterval(function () {
+        $("rotator").style.opacity = 0;
+        setTimeout(function () { at = (at + 1) % tips.length; paint(); }, 800);
+      }, 12000);
+    }
+  }
+
+  function refresh() {
+    var x = new XMLHttpRequest();
+    x.open("GET", location.pathname.replace(/\/$/, "") + "/state.json", true);
+    x.onload = function () {
+      if (x.status !== 200) return;
+      try {
+        var next = JSON.parse(x.responseText);
+        if (next.build !== state.build) { location.reload(); return; }
+        state = next; setOffset(); renderState(); tick();
+      } catch (e) {}
+    };
+    x.send();
+  }
+
+  // Nudge the whole picture a few pixels now and then so a static screen does not mark the panel.
+  var step = 0, SHIFTS = [[0, 0], [6, 3], [0, 6], [-6, 3]];
+  function drift() {
+    step = (step + 1) % SHIFTS.length;
+    $("stage").style.transform = "translate(" + SHIFTS[step][0] + "px," + SHIFTS[step][1] + "px)";
+  }
+
+  setOffset(); renderStatic(); renderState(); tick();
+  setInterval(tick, 1000);
+  setInterval(refresh, 120000);
+  setInterval(drift, 300000);
+})();
+</script>
+</body>
+</html>
