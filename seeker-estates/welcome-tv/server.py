@@ -175,8 +175,10 @@ def make_handler(app):
 
         def do_GET(self):
             path = urllib.parse.urlsplit(self.path).path.rstrip("/")
-            if path == "/healthz":
-                return self._send(200, "ok", "text/plain")
+            if path == "/healthz":           # also says whether Smoobu answers; no guest data
+                n = len(app.guests.bookings())
+                smoobu = f"error - {app.guests.error[:160]}" if app.guests.error else f"ok ({n} bookings in window)"
+                return self._send(200, f"ok\nsmoobu: {smoobu}\n", "text/plain")
             if path == "/static/logo.svg":
                 return self._send(200, LOGO.read_bytes(), "image/svg+xml", "public, max-age=86400")
             m = re.fullmatch(r"/tv/([A-Za-z0-9_-]+)(/state\.json)?", path)
