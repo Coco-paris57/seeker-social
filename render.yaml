@@ -22,5 +22,9 @@ services:
         sync: false
       - key: SMOOBU_API_SECRET
         sync: false
+      - key: CHARGEAUTOMATION_CLIENT_ID      # optional: Wi-Fi per flat is read from ChargeAutomation
+        sync: false
+      - key: CHARGEAUTOMATION_CLIENT_SECRET
+        sync: false
       - key: WELCOME_TV_SECRET
         generateValue: true

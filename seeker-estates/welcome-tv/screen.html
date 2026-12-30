@@ -46,6 +46,7 @@
   .qr svg { width: 100%; height: 100%; display: block; }
   .big { font-size: 1.4vw; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
   #wifi-pass { overflow-wrap: anywhere; }
+  #wifi-text { white-space: pre-line; overflow-wrap: anywhere; }
   .small { font-size: 1.05vw; margin-top: 0.5vw; }
   .kv { margin-bottom: 0.7vw; }
   .kv .k { font-size: 0.95vw; }
@@ -86,9 +87,12 @@
       <div class="qr" id="wifi-qr"></div>
       <div class="body">
         <h2 class="label">Wi-Fi</h2>
-        <div class="kv"><div class="k muted">Network</div><div class="big" id="wifi-ssid"></div></div>
-        <div class="kv"><div class="k muted">Password</div><div class="big" id="wifi-pass"></div></div>
-        <div class="small muted">Or scan with your phone camera to join</div>
+        <div id="wifi-parsed">
+          <div class="kv"><div class="k muted">Network</div><div class="big" id="wifi-ssid"></div></div>
+          <div class="kv"><div class="k muted">Password</div><div class="big" id="wifi-pass"></div></div>
+          <div class="small muted">Or scan with your phone camera to join</div>
+        </div>
+        <div class="big" id="wifi-text"></div>
       </div>
     </div>
     <div class="card hide" id="c-know">
@@ -198,7 +202,12 @@
       text("wifi-ssid", S.wifi.ssid);
       text("wifi-pass", S.wifi.password || "No password");
     }
-    show("c-wifi", S.wifi.ssid);
+    if (!S.wifi.ssid) {              // details as the team wrote them, when they could not be split
+      $("wifi-qr").style.display = "none";
+      $("wifi-parsed").style.display = "none";
+      text("wifi-text", S.wifi.text);
+    }
+    show("c-wifi", S.wifi.ssid || S.wifi.text);
 
     var near = (S.station ? ["Station: " + S.station] : []).concat(S.nearby).slice(0, 4), ul = $("near-list"), i, li;
     for (i = 0; i < near.length; i++) { li = document.createElement("li"); li.textContent = near[i]; ul.appendChild(li); }

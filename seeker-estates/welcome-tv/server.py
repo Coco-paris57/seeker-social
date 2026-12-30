@@ -28,6 +28,7 @@ from pathlib import Path
 
 import segno
 
+from chargeautomation import WifiSource
 from guests import LONDON, GuestSource
 
 HERE = Path(__file__).resolve().parent
@@ -116,10 +117,11 @@ class Weather:
 
 
 class App:
-    def __init__(self, demo=False, guests=None, weather=None):
+    def __init__(self, demo=False, guests=None, weather=None, wifi=None):
         self.cfg, self.props = load_config(demo)
         self.guests = guests or GuestSource()
         self.weather = weather or Weather()
+        self.wifi = wifi or WifiSource()
         self.template = (HERE / "screen.html").read_text()
         self.started = str(int(time.time()))
 
@@ -136,15 +138,30 @@ class App:
             guest = {k: stay[k] for k in ("first_name", "language", "departure", "checkout_time")}
             guest["guide_qr"] = qr_svg(stay["guide_url"]) if stay.get("guide_url") else ""
         return {"guest": guest, "weather": self.weather.get(prop.get("lat"), prop.get("lon")),
-                "now": datetime.now(LONDON).strftime("%Y-%m-%dT%H:%M:%S"), "build": self.started}
+                "now": datetime.now(LONDON).strftime("%Y-%m-%dT%H:%M:%S"),
+                "build": self.started + "-" + self.static_rev(prop)}
+
+    def wifi_for(self, prop):
+        """Wi-Fi from properties.json when filled in there, otherwise from ChargeAutomation."""
+        own = prop.get("wifi") or {}
+        if own.get("ssid"):
+            return {"ssid": own["ssid"], "password": own.get("password", ""), "text": ""}
+        if prop["key"] == "demo":
+            return None
+        ids = prop.get("smoobu") or []
+        return self.wifi.wifi(ids if isinstance(ids, list) else [ids])
+
+    def static_rev(self, prop):
+        """Changes when the flat's Wi-Fi changes, so open screens reload themselves."""
+        return hashlib.sha256(json.dumps(self.wifi_for(prop), sort_keys=True).encode()).hexdigest()[:8]
 
     def page(self, prop):
-        wifi = prop.get("wifi") or {}
+        wifi = self.wifi_for(prop) or {"ssid": "", "password": "", "text": ""}
         booking = self.cfg.get("booking_url", "")
         static = {
             "name": prop.get("name", ""), "station": prop.get("station", ""),
-            "wifi": {"ssid": wifi.get("ssid", ""), "password": wifi.get("password", ""),
-                     "qr": qr_svg(wifi_payload(wifi["ssid"], wifi.get("password", ""))) if wifi.get("ssid") else ""},
+            "wifi": {"ssid": wifi["ssid"], "password": wifi["password"], "text": wifi["text"],
+                     "qr": qr_svg(wifi_payload(wifi["ssid"], wifi["password"])) if wifi["ssid"] else ""},
             "checkout_time": prop.get("checkout_time", ""),
             "essentials": prop.get("essentials") or [],
             "nearby": prop.get("nearby") or [],
@@ -178,7 +195,9 @@ def make_handler(app):
             if path == "/healthz":           # also says whether Smoobu answers; no guest data
                 n = len(app.guests.bookings())
                 smoobu = f"error - {app.guests.error[:160]}" if app.guests.error else f"ok ({n} bookings in window)"
-                return self._send(200, f"ok\nsmoobu: {smoobu}\n", "text/plain")
+                w = app.wifi
+                ca = "not set up" if not w.configured else (f"error - {w.error}" if w.error else "ok")
+                return self._send(200, f"ok\nsmoobu: {smoobu}\nchargeautomation: {ca}\n", "text/plain")
             if path == "/static/logo.svg":
                 return self._send(200, LOGO.read_bytes(), "image/svg+xml", "public, max-age=86400")
             m = re.fullmatch(r"/tv/([A-Za-z0-9_-]+)(/state\.json)?", path)
