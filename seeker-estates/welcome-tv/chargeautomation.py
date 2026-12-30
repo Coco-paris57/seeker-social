@@ -23,7 +23,7 @@ RETRY_SECONDS = 600
 USER_AGENT = "SeekerWelcomeTV/1.0"     # the service refuses Python's default client name (403)
 
 _LABEL = r"[ \t]*(?:name|details?)?[ \t]*(?:is\b|[:=–-])[ \t]*"
-_SSID = re.compile(r"(?i)\b(?:wi-?fi(?:[ \t]+network)?|network|ssid)" + _LABEL + r"(.+?)(?=[ \t]*(?:[,;/|\n]|\band\b|\bpass(?:word|code)?\b|\bpwd\b|\bkey\b|$))")
+_SSID = re.compile(r"(?i)\b(?:wi-?fi(?:[ \t]+network)?|network|ssid|name)" + _LABEL + r"(.+?)(?=[ \t]*(?:[,;/|\n]|\band\b|\bpass(?:word|code)?\b|\bpwd\b|\bkey\b|$))")
 _PASS = re.compile(r"(?i)\b(?:pass(?:word|code)?|pwd|key)" + _LABEL + r"(\S+)")
 
 

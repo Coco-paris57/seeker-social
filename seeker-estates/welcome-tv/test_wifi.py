@@ -10,6 +10,8 @@ class ParseWifi(unittest.TestCase):
         self.assertEqual(parse_wifi("<p>WiFi name: Seeker Guest</p><p>Password: abc-123</p>"),
                          {"ssid": "Seeker Guest", "password": "abc-123", "text": ""})
         self.assertEqual(parse_wifi("SSID - VM1234567, Key - qwerty99")["ssid"], "VM1234567")
+        self.assertEqual(parse_wifi("Name : VM0000000<br>Password : abcDEF123xy"),
+                         {"ssid": "VM0000000", "password": "abcDEF123xy", "text": ""})
         self.assertEqual(parse_wifi("Network is TALK-99 and the password is zz11yy")["ssid"], "TALK-99")
 
     def test_unlabelled_is_shown_as_written(self):
