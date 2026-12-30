@@ -13,6 +13,7 @@ that page full-screen.
 | `screen.html` | The screen layout, in the website's colours and fonts (green, ivory, clay; Fraunces, Plus Jakarta Sans) |
 | `logo-reversed.svg` | The website logo for dark grounds (copied from seekerestates.com, 30 Dec 2026) |
 | `chargeautomation.py` | Reads each flat's Wi-Fi from ChargeAutomation (read-only; nothing else is read) |
+| `pairing.py`, `pair_tv.html`, `pair_phone.html` | Setting up a TV from a phone instead of typing its address |
 | `properties.json` | One entry per flat: Wi-Fi, check-out time, notes, nearby |
 | `test_guests.py` | Tests for the "who is staying" rules |
 
@@ -62,8 +63,19 @@ WELCOME_TV_SECRET=your-secret WELCOME_TV_BASE_URL=https://your-host python3 serv
 ```
 
 ## Put it on the TV
-Open the flat's address in a full-screen browser that starts with the TV:
-- Fire TV / Android TV / Google TV: Fully Kiosk Browser, start URL = the flat's address, "launch on boot" on
+No long address to type:
+1. On the TV, open the plain site address (`seeker-welcome-tv.onrender.com`). It shows a QR code and a
+   six-character code.
+2. Scan the QR code with a phone (or open `/pair` and type the code), enter the team PIN, tap the flat.
+3. The TV switches to that flat's screen within a few seconds and remembers it: from then on the plain
+   site address goes straight to the flat. To move a TV to another flat, open the site address with
+   `?reset` on the end.
+
+The team PIN is six digits, shown in the service's start-up log; set `WELCOME_TV_PIN` to choose your
+own. Five wrong PINs lock set-up for 15 minutes. Codes last ten minutes.
+
+To have the screen come up by itself, use a full-screen browser that starts with the TV:
+- Fire TV / Android TV / Google TV: Fully Kiosk Browser, start URL = the plain site address, "launch on boot" on
 - Samsung / LG: the built-in browser works but does not start by itself; a Fire TV Stick is the reliable route
 
 ## How it behaves

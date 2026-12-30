@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Seeker Estates</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: radial-gradient(120% 90% at 85% 0%, #1F5A44 0%, #0F3D2E 50%, #0B3125 100%); color: #F6F1E7;
+         font-family: "Plus Jakarta Sans", system-ui, Arial, sans-serif; font-size: 1.5vw;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  img { height: 6vw; margin-bottom: 3vw; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 3.2vw; margin-bottom: 2.4vw; }
+  #box { display: none; }
+  #qr { width: 20vw; height: 20vw; background: #F6F1E7; border-radius: 1vw; overflow: hidden; margin: 0 auto 2vw; }
+  #qr svg { width: 100%; height: 100%; display: block; }
+  #code { font-size: 4vw; font-weight: 600; letter-spacing: 0.3em; color: #E9A27F; margin: 0.6vw 0 0 0.3em; }
+  p { color: #DDE9E1; line-height: 1.5; }
+</style>
+</head>
+<body>
+<img src="/static/logo.svg" alt="Seeker Estates">
+<h1 id="title">One moment…</h1>
+<div id="box">
+  <div id="qr"></div>
+  <p>Scan with your phone, or open <b id="where"></b> and enter</p>
+  <div id="code"></div>
+</div>
+<p id="msg"></p>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function call(method, url, done) {
+    var x = new XMLHttpRequest();
+    x.open(method, url, true);
+    x.onload = function () { var d = null; try { d = JSON.parse(x.responseText); } catch (e) {} done(x.status, d); };
+    x.onerror = function () { done(0, null); };
+    x.send();
+  }
+  var saved = null;
+  try {
+    if (/[?&]reset/.test(location.search)) localStorage.removeItem("seeker_tv");
+    saved = localStorage.getItem("seeker_tv");
+  } catch (e) {}
+
+  function pair() {
+    call("POST", "/pair/new", function (status, d) {
+      if (status !== 200 || !d) { $("title").textContent = "Setting up is not available right now"; setTimeout(pair, 30000); return; }
+      $("title").textContent = "Set up this screen";
+      $("qr").innerHTML = d.qr; $("code").textContent = d.code; $("where").textContent = d.where;
+      $("box").style.display = "block";
+      var poll = setInterval(function () {
+        call("GET", "/pair/status?c=" + d.code, function (s, r) {
+          if (s !== 200 || !r) return;
+          if (r.status === "expired") { clearInterval(poll); pair(); }
+          else if (r.key) {
+            clearInterval(poll);
+            try { localStorage.setItem("seeker_tv", "/tv/" + r.key); } catch (e) {}
+            location.replace("/tv/" + r.key);
+          }
+        });
+      }, 2500);
+    });
+  }
+
+  if (saved && /^\/tv\/[A-Za-z0-9_-]+$/.test(saved)) {
+    call("GET", saved + "/state.json", function (status) {
+      if (status === 200) location.replace(saved);
+      else if (status === 404) { try { localStorage.removeItem("seeker_tv"); } catch (e) {} pair(); }
+      else setTimeout(function () { location.reload(); }, 15000);   // server waking up: try again
+    });
+  } else pair();
+})();
+</script>
+</body>
+</html>

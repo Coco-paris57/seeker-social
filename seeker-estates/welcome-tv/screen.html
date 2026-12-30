@@ -251,6 +251,8 @@
     $("stage").style.transform = "translate(" + SHIFTS[step][0] + "px," + SHIFTS[step][1] + "px)";
   }
 
+  // Remember this screen, so the short site address brings this TV straight back here.
+  try { localStorage.setItem("seeker_tv", location.pathname.replace(/\/$/, "")); } catch (e) {}
   setOffset(); renderStatic(); renderState(); tick();
   setInterval(tick, 1000);
   setInterval(refresh, 120000);

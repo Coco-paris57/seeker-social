@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Set up a screen · Seeker Estates</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 20px 40px; background: #F6F1E7; color: #13221C;
+         font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 17px; }
+  main { max-width: 440px; margin: 0 auto; }
+  img { height: 44px; margin-bottom: 20px; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 28px; margin: 0 0 18px; }
+  label { display: block; font-size: 14px; color: #4E5E56; margin: 14px 0 6px; }
+  input { width: 100%; font-size: 22px; padding: 12px 14px; border: 1px solid rgba(19,34,28,.25); border-radius: 12px;
+          background: #fff; color: #13221C; letter-spacing: 0.12em; text-transform: uppercase; }
+  button { width: 100%; font: inherit; font-weight: 600; padding: 14px; border: 0; border-radius: 999px; cursor: pointer;
+           background: #0F3D2E; color: #F6F1E7; margin-top: 18px; }
+  .flat { background: #fff; color: #13221C; border: 1px solid rgba(19,34,28,.15); border-radius: 14px; text-align: left;
+          font-weight: 500; margin-top: 10px; }
+  .flat b { color: #A9441F; margin-right: 10px; }
+  #msg { margin-top: 16px; color: #A9441F; min-height: 1.4em; }
+  .ok { color: #0F3D2E !important; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/static/logo-dark.svg" alt="Seeker Estates">
+  <h1>Set up a screen</h1>
+  <div id="step1">
+    <label for="code">Code shown on the TV</label>
+    <input id="code" autocomplete="off" autocapitalize="characters" maxlength="6">
+    <label for="pin">Team PIN</label>
+    <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6">
+    <button id="go">Continue</button>
+  </div>
+  <div id="step2" style="display:none">
+    <p>Which flat is this TV in?</p>
+    <div id="flats"></div>
+  </div>
+  <div id="msg"></div>
+</main>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function post(url, body, done) {
+    var x = new XMLHttpRequest();
+    x.open("POST", url, true);
+    x.setRequestHeader("Content-Type", "application/json");
+    x.onload = function () { var d = null; try { d = JSON.parse(x.responseText); } catch (e) {} done(x.status, d || {}); };
+    x.onerror = function () { done(0, {}); };
+    x.send(JSON.stringify(body));
+  }
+  function say(t, ok) { $("msg").textContent = t; $("msg").className = ok ? "ok" : ""; }
+  var m = /[?&]c=([A-Za-z0-9]+)/.exec(location.search);
+  if (m) $("code").value = m[1].toUpperCase();
+  try { $("pin").value = localStorage.getItem("seeker_pin") || ""; } catch (e) {}
+
+  function choose(ref, name) {
+    post("/pair/assign", { pin: $("pin").value, code: $("code").value, ref: ref }, function (s, d) {
+      if (s === 200) { $("step2").style.display = "none"; say("Done. The TV is switching to " + name + ".", true); }
+      else say(d.error || "That did not work. Please try again.");
+    });
+  }
+  $("go").onclick = function () {
+    say("");
+    post("/pair/flats", { pin: $("pin").value }, function (s, d) {
+      if (s !== 200) { say(d.error || "That did not work. Please try again."); return; }
+      try { localStorage.setItem("seeker_pin", $("pin").value); } catch (e) {}
+      $("step1").style.display = "none"; $("step2").style.display = "block";
+      for (var i = 0; i < d.flats.length; i++) (function (f) {
+        var b = document.createElement("button");
+        b.className = "flat";
+        var n = document.createElement("b"); n.textContent = f.ref;
+        b.appendChild(n); b.appendChild(document.createTextNode(f.flat));
+        b.onclick = function () { choose(f.ref, f.flat); };
+        $("flats").appendChild(b);
+      })(d.flats[i]);
+    });
+  };
+})();
+</script>
+</body>
+</html>

@@ -30,9 +30,11 @@ import segno
 
 from chargeautomation import WifiSource
 from guests import LONDON, GuestSource
+from pairing import Pairing, team_pin
 
 HERE = Path(__file__).resolve().parent
 LOGO = HERE / "logo-reversed.svg"
+LOGO_DARK = HERE / "logo.svg"
 WEATHER_SECONDS = 1800
 
 DEMO = {
@@ -124,6 +126,9 @@ class App:
         self.wifi = wifi or WifiSource()
         self.template = (HERE / "screen.html").read_text()
         self.started = str(int(time.time()))
+        secret = os.environ.get("WELCOME_TV_SECRET", "")
+        self.pairing = Pairing(os.environ.get("WELCOME_TV_PIN") or (team_pin(secret) if secret else ""))
+        self.by_ref = {p["ref"]: p for p in self.props.values() if p["key"] != "demo"}
 
     def stay(self, prop):
         if prop["key"] == "demo":
@@ -206,6 +211,16 @@ def make_handler(app):
                     guest = "no guest now" if not st else ("guest, check-in page linked" if st["guide_url"] else "guest, no check-in page link")
                     lines.append(f'{p["ref"]}: wifi {wifi}; {guest}')
                 return self._send(200, "\n".join(lines) + "\n", "text/plain")
+            if path == "":                   # the short address: a TV opens this and is paired by phone
+                return self._send(200, (HERE / "pair_tv.html").read_bytes(), "text/html; charset=utf-8")
+            if path == "/pair":
+                return self._send(200, (HERE / "pair_phone.html").read_bytes(), "text/html; charset=utf-8")
+            if path == "/pair/status":
+                code = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("c", [""])[0]
+                st = app.pairing.status(code)
+                return self._json({"status": st} if st in ("waiting", "expired") else {"status": "paired", "key": st})
+            if path == "/static/logo-dark.svg":
+                return self._send(200, LOGO_DARK.read_bytes(), "image/svg+xml", "public, max-age=86400")
             if path == "/static/logo.svg":
                 return self._send(200, LOGO.read_bytes(), "image/svg+xml", "public, max-age=86400")
             m = re.fullmatch(r"/tv/([A-Za-z0-9_-]+)(/state\.json)?", path)
@@ -217,6 +232,40 @@ def make_handler(app):
             return self._send(200, app.page(prop), "text/html; charset=utf-8")
 
         do_HEAD = do_GET
+
+        def _json(self, data, code=200):
+            return self._send(code, json.dumps(data), "application/json")
+
+        def do_POST(self):
+            path = urllib.parse.urlsplit(self.path).path.rstrip("/")
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length)) if 0 < length <= 2000 else {}
+                body = body if isinstance(body, dict) else {}
+            except ValueError:
+                body = {}
+            if path == "/pair/new":
+                code = app.pairing.new_code()
+                if not code or not app.pairing.pin:
+                    return self._json({"error": "Not available"}, 503)
+                host = self.headers.get("Host") or "localhost"
+                scheme = "http" if host.split(":")[0] in ("localhost", "127.0.0.1") else "https"
+                return self._json({"code": code, "where": f"{host}/pair",
+                                   "qr": qr_svg(f"{scheme}://{host}/pair?c={code}")})
+            if path in ("/pair/flats", "/pair/assign"):
+                ok = app.pairing.pin_ok(body.get("pin"))
+                if ok == "locked":
+                    return self._json({"error": "Too many wrong PINs. Try again in 15 minutes."}, 429)
+                if not ok:
+                    return self._json({"error": "Wrong PIN."}, 403)
+                if path == "/pair/flats":
+                    return self._json({"flats": [{"ref": r, "flat": p.get("flat") or p.get("name", "")}
+                                                 for r, p in app.by_ref.items()]})
+                prop = app.by_ref.get(str(body.get("ref") or ""))
+                if not prop or not app.pairing.assign(body.get("code"), prop["key"]):
+                    return self._json({"error": "That code has expired or is not right. Check the TV and try again."}, 404)
+                return self._json({"ok": True})
+            return self._send(404, "Not found", "text/plain")
 
         def log_message(self, fmt, *args):       # keep screen keys out of the logs
             pass
@@ -235,6 +284,7 @@ def main():
         return
     port = int(os.environ.get("PORT", "8787"))
     if app.props:                    # shown once in the host's private log, so the addresses can be copied
+        print(f"Team PIN for setting up a TV from a phone: {app.pairing.pin}", flush=True)
         print("Screen addresses (add them after the site address):", flush=True)
         for p in app.props.values():
             print(f'  {p["ref"]:5} {p.get("flat") or p.get("name", ""):52.52} /tv/{p["key"]}', flush=True)
