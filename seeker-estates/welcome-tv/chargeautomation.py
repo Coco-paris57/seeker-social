@@ -20,6 +20,7 @@ import urllib.request
 HOST = "https://api.chargeautomation.com"
 REFRESH_SECONDS = 6 * 3600
 RETRY_SECONDS = 600
+USER_AGENT = "SeekerWelcomeTV/1.0"     # the service refuses Python's default client name (403)
 
 _LABEL = r"[ \t]*(?:name|details?)?[ \t]*(?:is\b|[:=–-])[ \t]*"
 _SSID = re.compile(r"(?i)\b(?:wi-?fi(?:[ \t]+network)?|network|ssid)" + _LABEL + r"(.+?)(?=[ \t]*(?:[,;/|\n]|\band\b|\bpass(?:word|code)?\b|\bpwd\b|\bkey\b|$))")
@@ -62,16 +63,20 @@ class WifiSource:
         if self._token and time.time() < self._token_expires:
             return self._token
         body = json.dumps({"client_id": self.client_id, "client_secret": self.client_secret}).encode()
-        data = self._json(urllib.request.Request(
+        answer = self._json(urllib.request.Request(
             f"{HOST}/api/v1/oauth/token", data=body, method="POST",
-            headers={"Content-Type": "application/json", "Accept": "application/json"})).get("data") or {}
+            headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": USER_AGENT}))
+        data = answer.get("data") or {}
+        if not data.get("access_token"):          # wrong credentials come back as a normal page
+            raise RuntimeError(f"sign-in failed: {str(answer.get('message') or 'no token')[:80]}")
         self._token = data["access_token"]
         self._token_expires = time.time() + max(60, int(data.get("expires_in") or 3600) - 600)
         return self._token
 
     def _property(self, pms_id):
         req = urllib.request.Request(f"{HOST}/api/v1/property/{pms_id}", headers={
-            "Authorization": f"Bearer {self._access_token()}", "Accept": "application/json"})
+            "Authorization": f"Bearer {self._access_token()}", "Accept": "application/json",
+            "User-Agent": USER_AGENT})
         try:
             data = self._json(req).get("data")
         except urllib.error.HTTPError as e:
