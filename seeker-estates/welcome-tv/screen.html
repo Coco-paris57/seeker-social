@@ -254,6 +254,14 @@
   // Remember this screen, so the short site address brings this TV straight back here.
   try { localStorage.setItem("seeker_tv", location.pathname.replace(/\/$/, "")); } catch (e) {}
   setOffset(); renderStatic(); renderState(); tick();
+  // Pressing OK on the remote (or clicking) hides the browser's bars where the TV allows it.
+  function goFull() {
+    var el = document.documentElement, on = document.fullscreenElement || document.webkitFullscreenElement;
+    var ask = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!on && ask) { try { var p = ask.call(el); if (p && p["catch"]) p["catch"](function () {}); } catch (e) {} }
+  }
+  document.addEventListener("keydown", function (e) { if (e.keyCode === 13 || e.keyCode === 32) goFull(); });
+  document.addEventListener("click", goFull);
   setInterval(tick, 1000);
   setInterval(refresh, 120000);
   setInterval(drift, 300000);
