@@ -33,6 +33,14 @@ class CurrentStay(unittest.TestCase):
         bookings = [b(8, "2026-12-28", "2027-01-02", "Kim")]
         self.assertEqual(current_stay(bookings, [7, 8], at(30, 20))["first_name"], "Kim")
 
+    def test_checkin_page_and_enquiries(self):
+        link = "https://app.chargeautomation.com/securelink/AbC123xyZ9"
+        note = f"Guest language: en CA_PRE_ARRIVAL_LINK : {link}."
+        s = current_stay([b(1, "2026-12-28", "2027-01-02", notice=note, **{"guest-app-url": "https://guest.smoobu.com/x"})], 1, at(30, 20))
+        self.assertEqual(s["guide_url"], link)
+        self.assertEqual(current_stay([b(1, "2026-12-28", "2027-01-02", notice="see https://evil.example/securelink/x")], 1, at(30, 20))["guide_url"], "")
+        self.assertIsNone(current_stay([b(1, "2026-12-28", "2027-01-02", type="enquiry")], 1, at(30, 20)))
+
     def test_empty_after_checkout(self):
         self.assertIsNone(current_stay([b(1, "2026-12-27", "2026-12-30")], 1, at(30, 12)))
 

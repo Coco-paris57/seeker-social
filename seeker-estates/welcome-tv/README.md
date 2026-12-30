@@ -2,7 +2,7 @@
 
 Our own guest welcome screen: the guest's first name in their language, stay dates and
 check-out time, Wi-Fi with a scan-to-join code, house notes, nearby places, a code for their
-Smoobu guide, clock and weather. One small web app serves a page per flat; the TV just opens
+ChargeAutomation online check-in page, clock and weather. One small web app serves a page per flat; the TV just opens
 that page full-screen.
 
 ## Pieces
@@ -35,7 +35,8 @@ Edit its entry in `properties.json`. Anything left empty does not show.
 - `essentials` — short house notes, shown one at a time, 12 seconds each
 - `nearby` — up to three places (the station is added automatically)
 - `contact` — one line at the bottom, e.g. a WhatsApp number
-- `guide_url` — a fixed guide link; otherwise the guest's own Smoobu guide link is used
+- `guide_url` — a fixed link for the scan code; otherwise the guest's own ChargeAutomation online
+  check-in page is used (ChargeAutomation writes that link into the Smoobu booking note)
 - `smoobu` — the flat's Smoobu apartment id(s); two when one flat is listed twice (P07)
 
 ## Put it online (Render)

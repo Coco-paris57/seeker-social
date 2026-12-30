@@ -182,9 +182,9 @@
     var guide = (g && g.guide_qr) || S.guide_qr;
     if (guide) {
       $("scan-qr").innerHTML = guide;
-      text("scan-title", "Your guide");
-      text("scan-text", "Scan for your stay guide");
-      text("scan-note", "Directions, check-out and house information");
+      text("scan-title", "Your stay");
+      text("scan-text", "Scan for your online check-in page");
+      text("scan-note", "Check-in details, house information and extras");
     } else if (S.booking_qr) {
       $("scan-qr").innerHTML = S.booking_qr;
       text("scan-title", "Stay with us again");

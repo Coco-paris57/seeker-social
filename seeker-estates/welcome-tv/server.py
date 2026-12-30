@@ -197,7 +197,15 @@ def make_handler(app):
                 smoobu = f"error - {app.guests.error[:160]}" if app.guests.error else f"ok ({n} bookings in window)"
                 w = app.wifi
                 ca = "not set up" if not w.configured else (f"error - {w.error}" if w.error else "ok")
-                return self._send(200, f"ok\nsmoobu: {smoobu}\nchargeautomation: {ca}\n", "text/plain")
+                lines = [f"ok\nsmoobu: {smoobu}\nchargeautomation: {ca}"]
+                for p in app.props.values():      # what each screen has, never the details themselves
+                    if p["key"] == "demo":
+                        continue
+                    wf, st = app.wifi_for(p), app.stay(p)
+                    wifi = "none found" if not wf else ("network + password" if wf["ssid"] else "shown as written")
+                    guest = "no guest now" if not st else ("guest, check-in page linked" if st["guide_url"] else "guest, no check-in page link")
+                    lines.append(f'{p["ref"]}: wifi {wifi}; {guest}')
+                return self._send(200, "\n".join(lines) + "\n", "text/plain")
             if path == "/static/logo.svg":
                 return self._send(200, LOGO.read_bytes(), "image/svg+xml", "public, max-age=86400")
             m = re.fullmatch(r"/tv/([A-Za-z0-9_-]+)(/state\.json)?", path)

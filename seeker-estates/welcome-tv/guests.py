@@ -1,9 +1,10 @@
 """Who is staying right now, from Smoobu (read-only).
 
 Only what the screen shows leaves this module: first name, language, departure
-date, check-out time and the guest's Smoobu guide link. Surnames, emails and
+date, check-out time and the guest's ChargeAutomation check-in page link. Surnames, emails and
 phone numbers are never returned.
 """
+import re
 import sys
 import threading
 import time
@@ -26,6 +27,13 @@ def _hhmm(value, fallback):
         return int(h), int(m)
 
 
+def checkin_link(notice):
+    """The guest's ChargeAutomation online check-in page, which ChargeAutomation writes into the
+    Smoobu booking note ("CA_PRE_ARRIVAL_LINK : https://app.chargeautomation.com/securelink/...")."""
+    m = re.search(r"https://app\.chargeautomation\.com/[A-Za-z0-9/_-]+", str(notice or ""))
+    return m.group(0) if m else ""
+
+
 def current_stay(bookings, apartment_id, now, default_checkout=DEFAULT_CHECKOUT):
     """Pick the booking whose guest is in the flat at `now` (London time).
 
@@ -40,8 +48,10 @@ def current_stay(bookings, apartment_id, now, default_checkout=DEFAULT_CHECKOUT)
     for b in bookings:
         if str((b.get("apartment") or {}).get("id")) not in ids:
             continue
-        if b.get("is-blocked-booking") or b.get("type") == "cancellation":
+        if b.get("is-blocked-booking"):
             continue
+        if str(b.get("type") or "reservation").lower() not in ("reservation", "modification of booking"):
+            continue                              # cancellations and enquiries are not stays
         try:
             arrival = date.fromisoformat(b.get("arrival") or "")
             departure = date.fromisoformat(b.get("departure") or "")
@@ -68,7 +78,7 @@ def current_stay(bookings, apartment_id, now, default_checkout=DEFAULT_CHECKOUT)
                 "arrival": b.get("arrival"),
                 "departure": b.get("departure"),
                 "checkout_time": f"{h:02d}:{m:02d}",
-                "guide_url": b.get("guest-app-url") or "",
+                "guide_url": checkin_link(b.get("notice")),
             }
     return None
 
